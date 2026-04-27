@@ -65,7 +65,7 @@ body { background: var(--bg); color: var(--text); font-family: 'Barlow', sans-se
 .bottom-nav {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: grid; grid-template-columns: repeat(5, 1fr);
   height: var(--nav-h);
   flex-shrink: 0;
   position: sticky; top: 0; z-index: 100;
@@ -368,6 +368,21 @@ body.light .backup-warning { background: #fff5ee; }
 /* ---- EMPTY STATE ---- */
 .empty-state { font-family: 'Barlow Condensed', sans-serif; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; padding: 8px 0; }
 
+/* ---- SETTINGS ---- */
+.settings-row { display: flex; justify-content: space-between; align-items: center; }
+.settings-label { font-family: 'Barlow Condensed', sans-serif; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text); }
+.theme-pill { background: none; border: 1px solid var(--border); color: var(--muted2); padding: 5px 14px; font-family: 'Barlow Condensed', sans-serif; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; cursor: pointer; transition: all 0.15s; }
+.theme-pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.preset-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.preset-btn { background: var(--surface); border: 1px solid var(--border); padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: all 0.15s; }
+.preset-btn.active { border-color: var(--accent); }
+.preset-btn span { font-family: 'Barlow Condensed', sans-serif; font-size: 0.65rem; text-transform: uppercase; color: var(--muted2); }
+.preset-swatch { width: 28px; height: 28px; border-radius: 50%; }
+
+.subcat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin-bottom: 12px; }
+.subcat-btn { padding: 8px 6px; border: 2px solid transparent; cursor: pointer; font-family: 'Barlow Condensed', sans-serif; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; transition: all 0.15s; background: #111; color: #666; text-align: left; }
+.subcat-btn.active { color: #fff; }
+
 /* ---- LIST STACK ---- */
 .list-stack { display: flex; flex-direction: column; gap: 6px; }
 
@@ -431,6 +446,10 @@ body.light .backup-warning { background: #fff5ee; }
   <button class="nav-btn" data-tab="journal">
     <span class="nav-icon">📓</span>
     <span class="nav-label">Journal</span>
+  </button>
+  <button class="nav-btn" data-tab="settings">
+    <span class="nav-icon">⚙️</span>
+    <span class="nav-label">Settings</span>
   </button>
 </nav>
 
@@ -562,10 +581,10 @@ body.light .backup-warning { background: #fff5ee; }
       <div class="bar-chart" id="barChart"></div>
       <div class="chart-target-line"><span id="chartTargetLbl"></span></div>
       <div class="chart-legend">
-        <div class="cl-item"><div class="cl-dot" style="background:var(--gi)"></div>Gi</div>
-        <div class="cl-item"><div class="cl-dot" style="background:var(--nogi)"></div>No-Gi</div>
-        <div class="cl-item"><div class="cl-dot" style="background:var(--wht)"></div>Weights</div>
+        <div class="cl-item"><div class="cl-dot" style="background:var(--gi)"></div>Mat</div>
+        <div class="cl-item"><div class="cl-dot" style="background:var(--wht)"></div>Strength</div>
         <div class="cl-item"><div class="cl-dot" style="background:var(--cardio)"></div>Cardio</div>
+        <div class="cl-item"><div class="cl-dot" style="background:#6b7280"></div>Other</div>
       </div>
     </div>
 
@@ -640,7 +659,118 @@ body.light .backup-warning { background: #fff5ee; }
       <div class="empty-state" id="noBelt">No promotions logged yet</div>
     </div>
 
-  </div><!-- end journal tab -->
+  <!-- ======= SETTINGS TAB ======= -->
+  <div class="tab" id="tab-settings">
+    <div class="section">
+
+      <!-- THEME -->
+      <div class="section-hdr" style="margin-bottom:12px;">
+        <span class="section-title">Theme</span>
+      </div>
+      <div class="settings-row">
+        <span class="settings-label">Mode</span>
+        <div style="display:flex;gap:6px;">
+          <button class="theme-pill" data-mode="dark">Dark</button>
+          <button class="theme-pill" data-mode="light">Light</button>
+        </div>
+      </div>
+
+      <div class="divider" style="margin:14px 0;"></div>
+
+      <!-- PRESET THEMES -->
+      <div class="section-hdr" style="margin-bottom:12px;">
+        <span class="section-title">Color Scheme</span>
+      </div>
+      <div class="preset-grid" id="presetGrid">
+        <button class="preset-btn active" data-preset="default">
+          <div class="preset-swatch" style="background:#FF6B00;"></div>
+          <span>Default</span>
+        </button>
+        <button class="preset-btn" data-preset="volt">
+          <div class="preset-swatch" style="background:#C8FF00;"></div>
+          <span>Volt</span>
+        </button>
+        <button class="preset-btn" data-preset="blue">
+          <div class="preset-swatch" style="background:#3b82f6;"></div>
+          <span>Blue</span>
+        </button>
+        <button class="preset-btn" data-preset="red">
+          <div class="preset-swatch" style="background:#ef4444;"></div>
+          <span>Red</span>
+        </button>
+        <button class="preset-btn" data-preset="purple">
+          <div class="preset-swatch" style="background:#a855f7;"></div>
+          <span>Purple</span>
+        </button>
+        <button class="preset-btn" data-preset="teal">
+          <div class="preset-swatch" style="background:#14b8a6;"></div>
+          <span>Teal</span>
+        </button>
+        <button class="preset-btn" data-preset="gold">
+          <div class="preset-swatch" style="background:#FFD700;"></div>
+          <span>Gold</span>
+        </button>
+        <button class="preset-btn" data-preset="custom">
+          <div class="preset-swatch" id="customSwatch" style="background:#FF6B00;background:var(--accent);"></div>
+          <span>Custom</span>
+        </button>
+      </div>
+
+      <!-- CUSTOM COLOR PICKER -->
+      <div id="customPickerRow" style="display:none;margin-top:12px;">
+        <div class="settings-row">
+          <span class="settings-label">Custom Accent</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="color" id="customColorPicker" value="#FF6B00" style="width:40px;height:32px;border:1px solid var(--border);background:none;cursor:pointer;padding:2px;">
+            <button class="sec-btn" id="applyCustomColor">Apply</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider" style="margin:14px 0;"></div>
+
+      <!-- ACTIVITY COLORS PREVIEW -->
+      <div class="section-hdr" style="margin-bottom:12px;">
+        <span class="section-title">Activity Colors</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="settings-row"><span class="settings-label">Gi BJJ</span><div style="width:32px;height:16px;background:var(--gi);border-radius:2px;"></div></div>
+        <div class="settings-row"><span class="settings-label">No-Gi</span><div style="width:32px;height:16px;background:var(--nogi);border-radius:2px;"></div></div>
+        <div class="settings-row"><span class="settings-label">Weights</span><div style="width:32px;height:16px;background:var(--wht);border-radius:2px;"></div></div>
+        <div class="settings-row"><span class="settings-label">Cardio</span><div style="width:32px;height:16px;background:var(--cardio);border-radius:2px;"></div></div>
+      </div>
+
+      <div class="divider" style="margin:14px 0;"></div>
+
+      <!-- APP INFO -->
+      <div class="section-hdr" style="margin-bottom:12px;">
+        <span class="section-title">App</span>
+      </div>
+      <div class="settings-row">
+        <span class="settings-label">App Name</span>
+        <input type="text" id="appNameInput" placeholder="Training Log" style="background:#111;border:1px solid var(--border);color:#f0f0f0;-webkit-text-fill-color:#f0f0f0;padding:5px 8px;font-family:'Barlow Condensed',sans-serif;font-size:0.85rem;text-transform:uppercase;width:140px;outline:none;">
+      </div>
+      <div class="settings-row" style="margin-top:8px;">
+        <span class="settings-label">Subtitle</span>
+        <input type="text" id="appSubtitleInput" placeholder="Road to Worlds 2026" style="background:#111;border:1px solid var(--border);color:#f0f0f0;-webkit-text-fill-color:#f0f0f0;padding:5px 8px;font-family:'Barlow Condensed',sans-serif;font-size:0.85rem;width:140px;outline:none;">
+      </div>
+      <button class="btn-save" id="saveAppInfoBtn" style="width:100%;margin-top:10px;">Save App Info</button>
+
+      <div class="divider" style="margin:14px 0;"></div>
+
+      <!-- DATA -->
+      <div class="section-hdr" style="margin-bottom:12px;">
+        <span class="section-title">Data</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn-save" id="exportBtn2" style="width:100%;">Export Backup</button>
+        <label class="btn-save" for="importFile2" style="width:100%;text-align:center;cursor:pointer;display:block;">Import Backup</label>
+        <input type="file" id="importFile2" accept=".json" style="display:none;">
+        <button class="btn-save" id="clearAllBtn" style="width:100%;background:#ef4444;">Clear All Data</button>
+      </div>
+
+    </div>
+  </div><!-- end settings tab -->
 
 </div><!-- end app-body -->
 
@@ -648,13 +778,27 @@ body.light .backup-warning { background: #fff5ee; }
 <div class="modal-overlay" id="sessionModal">
   <div class="modal">
     <h3 id="sessionModalTitle">Log Session</h3>
-    <label>Type</label>
-    <div class="type-grid">
-      <button class="type-btn gi" data-type="gi">Gi BJJ</button>
-      <button class="type-btn nogi" data-type="nogi">No-Gi</button>
-      <button class="type-btn wht" data-type="wht">Weights</button>
-      <button class="type-btn cardio" data-type="cardio">Cardio</button>
+
+    <!-- Step 1: Category -->
+    <div id="sessionStep1">
+      <label>Category</label>
+      <div class="type-grid" id="catGrid">
+        <button class="type-btn" data-cat="mat" style="border-color:#e91e8c;">🥋 Mat</button>
+        <button class="type-btn" data-cat="strength" style="border-color:#a78bfa;">💪 Strength</button>
+        <button class="type-btn" data-cat="cardio" style="border-color:#38bdf8;">🏃 Cardio</button>
+        <button class="type-btn" data-cat="other" style="border-color:#6b7280;">⚡ Other</button>
+      </div>
     </div>
+
+    <!-- Step 2: Subcategory -->
+    <div id="sessionStep2" style="display:none;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <button id="backToCatBtn" style="background:none;border:none;color:var(--muted2);cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;text-transform:uppercase;">← Back</button>
+        <label style="margin:0;" id="subcatLabel">Select Activity</label>
+      </div>
+      <div class="subcat-grid" id="subcatGrid"></div>
+    </div>
+
     <label>Duration (hours)</label>
     <input type="number" id="duration" placeholder="e.g. 1.5" min="0.25" max="8" step="0.25">
     <label>Note (optional)</label>
@@ -833,7 +977,7 @@ let selectedGType = null;
 const DAYS = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
 const DAYS_S = ['S','M','T','W','T','F','S'];
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const TYPE_LABELS = { gi:'Gi', nogi:'NoGi', wht:'WHT', cardio:'Cardio' };
+const TYPE_LABELS = { gi:'Gi', nogi:'NoGi', wht:'WHT', cardio:'Cardio' }; // legacy, use getActivityLabel() for new types
 const MTYPE_LABELS = { 'result-gold':'Gold','result-silver':'Silver','result-bronze':'Bronze','result-injury':'Injury' };
 const MTYPE_BG = { 'result-gold':'#FFD700','result-silver':'#C0C0C0','result-bronze':'#CD7F32','result-injury':'#ef4444' };
 const MTYPE_COLOR = { 'result-gold':'#000','result-silver':'#000','result-bronze':'#fff','result-injury':'#fff' };
@@ -893,9 +1037,18 @@ function formatPeriodLabel({start,end}) {
 }
 
 function getTotals(start,end) {
-  const t={gi:0,nogi:0,wht:0,cardio:0};
+  const t={mat:0,strength:0,cardio:0,other:0};
   const sk=dateKey(start),ek=dateKey(end);
-  sessions.forEach(s=>{if(s.date>=sk&&s.date<=ek)t[s.type]+=s.duration;});
+  sessions.forEach(s=>{
+    if(s.date>=sk&&s.date<=ek){
+      const cat=(ACTIVITY_MAP[s.type]||{}).cat||'other';
+      t[cat]=(t[cat]||0)+s.duration;
+    }
+  });
+  // legacy compat
+  t.gi=sessions.filter(s=>s.type==='gi'&&s.date>=sk&&s.date<=ek).reduce((a,s)=>a+s.duration,0);
+  t.nogi=sessions.filter(s=>s.type==='nogi'&&s.date>=sk&&s.date<=ek).reduce((a,s)=>a+s.duration,0);
+  t.wht=sessions.filter(s=>s.type==='wht'&&s.date>=sk&&s.date<=ek).reduce((a,s)=>a+s.duration,0);
   return t;
 }
 
@@ -907,18 +1060,31 @@ function render() {
   // Countdown
   renderCountdown();
 
-  // Load target
+  // Load target -- mat = all mat category sessions
   const t = getTotals(range.start, range.end);
-  const mat = t.gi + t.nogi;
+  const mat = t.mat || 0;
   renderLoadTarget(mat);
 
-  // Stats cards
-  ['gi','nogi','wht','cardio'].forEach(k => {
-    document.getElementById(`stat-${k}`).textContent = t[k].toFixed(1);
-    const lbl = currentView==='week'?'hrs this week':currentView==='month'?'hrs this month':'hrs this period';
-    document.getElementById(`stat-${k}-lbl`).textContent = lbl;
-  });
-  const cumMat = sessions.filter(s=>['gi','nogi'].includes(s.type)).reduce((a,s)=>a+s.duration,0);
+  // Stats cards -- now category based
+  const catLabels = { mat:'Mat', strength:'Strength', cardio:'Cardio', other:'Other' };
+  const catColors = { mat:'var(--gi)', strength:'var(--wht)', cardio:'var(--cardio)', other:'#6b7280' };
+  const lbl = currentView==='week'?'hrs this week':currentView==='month'?'hrs this month':'hrs this period';
+  document.getElementById('stat-gi').textContent    = (t.mat||0).toFixed(1);
+  document.getElementById('stat-nogi').textContent  = (t.strength||0).toFixed(1);
+  document.getElementById('stat-wht').textContent   = (t.cardio||0).toFixed(1);
+  document.getElementById('stat-cardio').textContent= (t.other||0).toFixed(1);
+  document.getElementById('stat-gi-lbl').textContent    = lbl;
+  document.getElementById('stat-nogi-lbl').textContent  = lbl;
+  document.getElementById('stat-wht-lbl').textContent   = lbl;
+  document.getElementById('stat-cardio-lbl').textContent= lbl;
+  // Update card labels
+  const cardTypes = document.querySelectorAll('.total-card .tc-type');
+  if(cardTypes[0]) cardTypes[0].textContent='Mat';
+  if(cardTypes[1]) cardTypes[1].textContent='Strength';
+  if(cardTypes[2]) cardTypes[2].textContent='Cardio';
+  if(cardTypes[3]) cardTypes[3].textContent='Other';
+
+  const cumMat=sessions.filter(s=>( ACTIVITY_MAP[s.type]||{cat:'other'}).cat==='mat').reduce((a,s)=>a+s.duration,0);
   document.getElementById('stat-mat-total').textContent = cumMat.toFixed(1)+' hrs';
 
   // Calendar
@@ -1017,10 +1183,14 @@ function renderWeek(weekStart) {
       f.textContent=e.name.length>10?e.name.slice(0,9)+'…':e.name; cell.appendChild(f);
     });
     (sm[key]||[]).forEach(s=>{
-      const b=document.createElement('div'); b.className=`session-block ${s.type}`;
-      const l=document.createElement('span'); l.textContent=`${TYPE_LABELS[s.type]} ${s.duration}h${s.note?' · '+s.note:''}`;
-      const dl=document.createElement('button'); dl.className='del'; dl.textContent='✕';
-      dl.onclick=ev=>{ev.stopPropagation();deleteSession(s.id);};
+      const act=ACTIVITY_MAP[s.type]||{label:s.type,color:'#888'};
+      const lightColors=['#fbcfe8','#c4b5fd','#bae6fd','#d1d5db','#9ca3af','#f9a8d4'];
+      const b=document.createElement('div'); b.className='session-block';
+      b.style.background=act.color; b.style.color=lightColors.includes(act.color)?'#000':'#fff';
+      const l=document.createElement('span'); l.textContent=`${act.label.split('/')[0].split(' ')[0]} ${s.duration}h${s.note?' · '+s.note:''}`;
+      const dl=document.createElement('button'); dl.className='del';
+      dl.style.color=lightColors.includes(act.color)?'rgba(0,0,0,0.5)':'rgba(255,255,255,0.8)';
+      dl.textContent='✕'; dl.onclick=ev=>{ev.stopPropagation();deleteSession(s.id);};
       b.appendChild(l); b.appendChild(dl); cell.appendChild(b);
     });
     const ab=document.createElement('button'); ab.className='add-day-btn'; ab.textContent='+ Add';
@@ -1049,7 +1219,11 @@ function renderExpanded(start,end) {
       cell.onclick=()=>openSessionModal(key,d);
       const dn=document.createElement('div'); dn.className='day-num'; dn.textContent=day; cell.appendChild(dn);
       const dots=document.createElement('div'); dots.className='dot-row';
-      (sm[key]||[]).forEach(s=>{const dot=document.createElement('div');dot.className=`dot ${s.type}`;dots.appendChild(dot);});
+      (sm[key]||[]).forEach(s=>{
+        const act=ACTIVITY_MAP[s.type]||{color:'#888'};
+        const dot=document.createElement('div'); dot.className='dot';
+        dot.style.background=act.color; dots.appendChild(dot);
+      });
       cell.appendChild(dots);
       (mm[key]||[]).forEach(m=>{const f=document.createElement('div');f.className='mini-flag flag-'+m.mtype.replace('result-','');f.textContent=MTYPE_LABELS[m.mtype][0];cell.appendChild(f);});
       (em[key]||[]).forEach(e=>{const f=document.createElement('div');f.className=`mini-flag flag-${e.etype}`;f.textContent=e.etype[0].toUpperCase();cell.appendChild(f);});
@@ -1076,16 +1250,23 @@ function renderChart() {
     const ws=new Date(tws); ws.setDate(tws.getDate()-i*7);
     const we=new Date(ws); we.setDate(ws.getDate()+6);
     const sk=dateKey(ws),ek=dateKey(we);
-    const t={gi:0,nogi:0,wht:0,cardio:0};
-    sessions.forEach(s=>{if(s.date>=sk&&s.date<=ek)t[s.type]+=s.duration;});
-    weeks.push({ws,t,total:t.gi+t.nogi+t.wht+t.cardio,isCur:i===0});
+    const cats={mat:0,strength:0,cardio:0,other:0};
+    sessions.forEach(s=>{
+      if(s.date>=sk&&s.date<=ek){
+        const cat=(ACTIVITY_MAP[s.type]||{cat:'other'}).cat;
+        cats[cat]=(cats[cat]||0)+s.duration;
+      }
+    });
+    const total=Object.values(cats).reduce((a,b)=>a+b,0);
+    weeks.push({ws,cats,total,isCur:i===0});
   }
   const maxVal=Math.max(...weeks.map(w=>w.total),target,1);
   weeks.forEach(w=>{
     const col=document.createElement('div'); col.className='bar-col'+(w.isCur?' cur':'');
     const stack=document.createElement('div'); stack.className='bar-stack'; stack.style.height='76px';
-    ['cardio','wht','nogi','gi'].forEach(type=>{
-      if (w.t[type]>0){const seg=document.createElement('div');seg.className=`bar-seg ${type}`;seg.style.height=`${(w.t[type]/maxVal)*76}px`;stack.appendChild(seg);}
+    ['other','strength','cardio','mat'].forEach(cat=>{
+      const catColors={mat:'var(--gi)',strength:'var(--wht)',cardio:'var(--cardio)',other:'#6b7280'};
+      if((w.cats[cat]||0)>0){const seg=document.createElement('div');seg.className='bar-seg';seg.style.background=catColors[cat];seg.style.height=`${((w.cats[cat]||0)/maxVal)*76}px`;stack.appendChild(seg);}
     });
     const lbl=document.createElement('div'); lbl.className='bar-lbl';
     lbl.textContent=w.ws.toLocaleDateString('en-US',{month:'numeric',day:'numeric'});
@@ -1266,9 +1447,9 @@ function renderRecentSessions() {
     item.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);';
     const left=document.createElement('div');
     const type=document.createElement('span');
-    const colors={gi:'var(--gi)',nogi:'var(--nogi)',wht:'var(--wht)',cardio:'var(--cardio)'};
-    type.style.cssText=`font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;font-weight:700;text-transform:uppercase;color:${colors[s.type]};margin-right:8px;`;
-    type.textContent=TYPE_LABELS[s.type];
+    const act=ACTIVITY_MAP[s.type]||{label:s.type,color:'#888'};
+    type.style.cssText=`font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;font-weight:700;text-transform:uppercase;color:${act.color};margin-right:8px;`;
+    type.textContent=act.label;
     const note=document.createElement('span');
     note.style.cssText='font-family:"Barlow Condensed",sans-serif;font-size:0.75rem;color:var(--muted2);text-transform:uppercase;';
     note.textContent=s.note||'';
@@ -1289,33 +1470,128 @@ function renderRecentSessions() {
   });
 }
 
-// ---- SESSION MODAL ----
-function openSessionModal(dateStr, dateObj) {
-  selectedDate=dateStr; selectedType=null;
-  document.getElementById('sessionModalTitle').textContent=`Log Session — ${dateObj.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}`;
-  document.getElementById('duration').value=''; document.getElementById('note').value='';
-  document.querySelectorAll('#sessionModal .type-btn').forEach(b=>b.classList.remove('active'));
-  document.getElementById('sessionModal').classList.add('open');
-}
-document.querySelectorAll('#sessionModal .type-btn').forEach(btn=>{
-  btn.addEventListener('click',()=>{
-    document.querySelectorAll('#sessionModal .type-btn').forEach(b=>b.classList.remove('active'));
-    btn.classList.add('active'); selectedType=btn.dataset.type;
+// ---- ACTIVITY DEFINITIONS ----
+const ACTIVITIES = {
+  mat: {
+    label: 'Mat', color: '#e91e8c',
+    subs: [
+      { id: 'gi',         label: 'Gi BJJ',      color: '#e91e8c' },
+      { id: 'nogi',       label: 'No-Gi',       color: '#f472b6' },
+      { id: 'wrestling',  label: 'Wrestling',   color: '#f9a8d4' },
+      { id: 'judo',       label: 'Judo',        color: '#db2777' },
+      { id: 'mma',        label: 'MMA',         color: '#be185d' },
+      { id: 'drilling',   label: 'Drilling',    color: '#fbcfe8' },
+    ]
+  },
+  strength: {
+    label: 'Strength', color: '#a78bfa',
+    subs: [
+      { id: 'wht',           label: 'Weights',      color: '#a78bfa' },
+      { id: 'kettlebell',    label: 'Kettlebell',   color: '#8b5cf6' },
+      { id: 'crossfit',      label: 'CrossFit',     color: '#7c3aed' },
+      { id: 'bodyweight',    label: 'Bodyweight',   color: '#c4b5fd' },
+    ]
+  },
+  cardio: {
+    label: 'Cardio', color: '#38bdf8',
+    subs: [
+      { id: 'running',    label: 'Running',     color: '#38bdf8' },
+      { id: 'cycling',    label: 'Cycling',     color: '#0ea5e9' },
+      { id: 'swimming',   label: 'Swimming',    color: '#0284c7' },
+      { id: 'rowing',     label: 'Rowing',      color: '#7dd3fc' },
+      { id: 'jumprope',   label: 'Jump Rope',   color: '#bae6fd' },
+      { id: 'stairmaster',label: 'Stairmaster', color: '#0369a1' },
+    ]
+  },
+  other: {
+    label: 'Other', color: '#6b7280',
+    subs: [
+      { id: 'golf',       label: '⛳ Golf',      color: '#4b5563' },
+      { id: 'yoga',       label: 'Yoga/Mobility',color: '#6b7280' },
+      { id: 'hiking',     label: 'Hiking',      color: '#374151' },
+      { id: 'pickleball', label: 'Pickleball',  color: '#9ca3af' },
+      { id: 'sports',     label: 'Sports',      color: '#6b7280' },
+      { id: 'recovery',   label: 'Recovery',    color: '#d1d5db' },
+    ]
+  }
+};
+
+// Build a flat lookup: id -> { label, color, cat }
+const ACTIVITY_MAP = {};
+Object.entries(ACTIVITIES).forEach(([cat, data]) => {
+  data.subs.forEach(sub => {
+    ACTIVITY_MAP[sub.id] = { ...sub, cat };
   });
 });
-document.getElementById('cancelSessionBtn').addEventListener('click',()=>document.getElementById('sessionModal').classList.remove('open'));
-document.getElementById('sessionModal').addEventListener('click',e=>{if(e.target===document.getElementById('sessionModal'))document.getElementById('sessionModal').classList.remove('open');});
-document.getElementById('saveSessionBtn').addEventListener('click',()=>{
-  const dur=parseFloat(document.getElementById('duration').value);
-  const note=document.getElementById('note').value.trim();
-  if(!selectedType||!dur||dur<=0)return;
-  sessions.push({id:Date.now().toString(),date:selectedDate,type:selectedType,duration:dur,note});
-  save('training_sessions',sessions);
+
+// Legacy support for old session types
+ACTIVITY_MAP['gi']     = ACTIVITY_MAP['gi']     || { id:'gi',    label:'Gi BJJ',  color:'#e91e8c', cat:'mat' };
+ACTIVITY_MAP['nogi']   = ACTIVITY_MAP['nogi']   || { id:'nogi',  label:'No-Gi',   color:'#f472b6', cat:'mat' };
+ACTIVITY_MAP['wht']    = ACTIVITY_MAP['wht']    || { id:'wht',   label:'Weights', color:'#a78bfa', cat:'strength' };
+ACTIVITY_MAP['cardio'] = ACTIVITY_MAP['cardio'] || { id:'cardio',label:'Cardio',  color:'#38bdf8', cat:'cardio' };
+
+function getActivityColor(type) { return (ACTIVITY_MAP[type]||{}).color || '#888'; }
+function getActivityLabel(type) { return (ACTIVITY_MAP[type]||{}).label || type; }
+function getActivityCat(type)   { return (ACTIVITY_MAP[type]||{}).cat   || 'other'; }
+
+// ---- SESSION MODAL ----
+function openSessionModal(dateStr, dateObj) {
+  selectedDate = dateStr; selectedType = null;
+  document.getElementById('sessionModalTitle').textContent = `Log Session — ${dateObj.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}`;
+  document.getElementById('duration').value = '';
+  document.getElementById('note').value = '';
+  document.getElementById('sessionStep1').style.display = '';
+  document.getElementById('sessionStep2').style.display = 'none';
+  document.querySelectorAll('#catGrid .type-btn').forEach(b => { b.classList.remove('active'); b.style.background = '#111'; b.style.color = ''; });
+  document.getElementById('sessionModal').classList.add('open');
+}
+
+document.querySelectorAll('#catGrid .type-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const cat = btn.dataset.cat;
+    const data = ACTIVITIES[cat];
+    document.getElementById('sessionStep1').style.display = 'none';
+    document.getElementById('sessionStep2').style.display = '';
+    document.getElementById('subcatLabel').textContent = data.label + ' — Select Activity';
+    const grid = document.getElementById('subcatGrid');
+    grid.innerHTML = '';
+    data.subs.forEach(sub => {
+      const b = document.createElement('button');
+      b.className = 'subcat-btn';
+      b.dataset.subtype = sub.id;
+      b.textContent = sub.label;
+      b.style.borderColor = sub.color;
+      b.style.color = sub.color;
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.subcat-btn').forEach(x => { x.classList.remove('active'); x.style.background = '#111'; });
+        b.classList.add('active'); b.style.background = sub.color;
+        b.style.color = ['#fbcfe8','#c4b5fd','#bae6fd','#d1d5db','#9ca3af'].includes(sub.color) ? '#000' : '#fff';
+        selectedType = sub.id;
+      });
+      grid.appendChild(b);
+    });
+  });
+});
+
+document.getElementById('backToCatBtn').addEventListener('click', () => {
+  document.getElementById('sessionStep1').style.display = '';
+  document.getElementById('sessionStep2').style.display = 'none';
+  selectedType = null;
+});
+
+document.getElementById('cancelSessionBtn').addEventListener('click', () => document.getElementById('sessionModal').classList.remove('open'));
+document.getElementById('sessionModal').addEventListener('click', e => { if (e.target === document.getElementById('sessionModal')) document.getElementById('sessionModal').classList.remove('open'); });
+document.getElementById('saveSessionBtn').addEventListener('click', () => {
+  const dur = parseFloat(document.getElementById('duration').value);
+  const note = document.getElementById('note').value.trim();
+  if (!selectedType || !dur || dur <= 0) { alert('Please select an activity and enter duration.'); return; }
+  sessions.push({ id: Date.now().toString(), date: selectedDate, type: selectedType, duration: dur, note });
+  save('training_sessions', sessions);
   document.getElementById('sessionModal').classList.remove('open');
   render();
 });
-document.getElementById('logTodayBtn').addEventListener('click',()=>openSessionModal(dateKey(new Date()),new Date()));
-function deleteSession(id){sessions=sessions.filter(s=>s.id!==id);save('training_sessions',sessions);render();}
+document.getElementById('logTodayBtn').addEventListener('click', () => openSessionModal(dateKey(new Date()), new Date()));
+function deleteSession(id) { sessions = sessions.filter(s => s.id !== id); save('training_sessions', sessions); render(); }
 
 // ---- MILESTONE MODAL ----
 let selMType=null;
@@ -1560,6 +1836,103 @@ document.querySelectorAll('.nav-btn').forEach(btn=>{
   });
 });
 
+// ---- SETTINGS ----
+const PRESETS = {
+  default: '#FF6B00',
+  volt:    '#C8FF00',
+  blue:    '#3b82f6',
+  red:     '#ef4444',
+  purple:  '#a855f7',
+  teal:    '#14b8a6',
+  gold:    '#FFD700',
+};
+
+let currentPreset = localStorage.getItem('training_preset') || 'default';
+let customAccent  = localStorage.getItem('training_custom_accent') || '#FF6B00';
+
+function applyAccent(color) {
+  document.documentElement.style.setProperty('--accent', color);
+  // Volt needs dark text
+  const needsDark = ['#C8FF00','#FFD700'].includes(color) || color.toLowerCase() === '#c8ff00';
+  document.documentElement.style.setProperty('--accent-text', needsDark ? '#000' : '#fff');
+}
+
+function applyPreset(preset) {
+  currentPreset = preset;
+  localStorage.setItem('training_preset', preset);
+  const color = PRESETS[preset] || customAccent;
+  applyAccent(color);
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === preset));
+  document.getElementById('customPickerRow').style.display = preset === 'custom' ? '' : 'none';
+}
+
+// Init accent on load
+if (currentPreset === 'custom') {
+  applyAccent(customAccent);
+  document.getElementById('customColorPicker').value = customAccent;
+} else {
+  applyAccent(PRESETS[currentPreset] || '#FF6B00');
+}
+document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === currentPreset));
+if (currentPreset === 'custom') document.getElementById('customPickerRow').style.display = '';
+
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+});
+
+document.getElementById('applyCustomColor').addEventListener('click', () => {
+  customAccent = document.getElementById('customColorPicker').value;
+  localStorage.setItem('training_custom_accent', customAccent);
+  applyAccent(customAccent);
+  currentPreset = 'custom';
+  localStorage.setItem('training_preset', 'custom');
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === 'custom'));
+});
+
+// Theme pills
+document.querySelectorAll('.theme-pill').forEach(btn => {
+  btn.classList.toggle('active', btn.dataset.mode === (localStorage.getItem('training_theme')||'dark'));
+  btn.addEventListener('click', () => {
+    const isLight = btn.dataset.mode === 'light';
+    document.body.classList.toggle('light', isLight);
+    document.getElementById('themeToggle').textContent = isLight ? '🌙' : '☀️';
+    localStorage.setItem('training_theme', isLight ? 'light' : 'dark');
+    document.querySelectorAll('.theme-pill').forEach(b => b.classList.toggle('active', b.dataset.mode === btn.dataset.mode));
+  });
+});
+
+// App name / subtitle
+const savedAppName = localStorage.getItem('training_app_name');
+const savedAppSub  = localStorage.getItem('training_app_sub');
+if (savedAppName) { document.querySelector('.app-header h1').textContent = savedAppName; document.getElementById('appNameInput').value = savedAppName; }
+if (savedAppSub)  { document.querySelector('.app-header .sub').textContent = savedAppSub; document.getElementById('appSubtitleInput').value = savedAppSub; }
+
+document.getElementById('saveAppInfoBtn').addEventListener('click', () => {
+  const name = document.getElementById('appNameInput').value.trim() || 'Training Log';
+  const sub  = document.getElementById('appSubtitleInput').value.trim() || 'Road to Worlds 2026';
+  document.querySelector('.app-header h1').textContent = name;
+  document.querySelector('.app-header .sub').textContent = sub;
+  localStorage.setItem('training_app_name', name);
+  localStorage.setItem('training_app_sub', sub);
+});
+
+// Export from settings tab
+document.getElementById('exportBtn2').addEventListener('click', exportData);
+document.getElementById('importFile2').addEventListener('change', e => {
+  document.getElementById('importFile').files = e.target.files;
+  document.getElementById('importFile').dispatchEvent(new Event('change'));
+  e.target.value = '';
+});
+
+// Clear all data
+document.getElementById('clearAllBtn').addEventListener('click', () => {
+  if (!confirm('This will permanently delete ALL your training data. This cannot be undone. Are you sure?')) return;
+  ['training_sessions','training_milestones','training_injuries','training_week_notes','training_belt_history','training_events'].forEach(k => localStorage.removeItem(k));
+  sessions=[]; milestones=[]; injuries=[]; weekNotes={}; beltHistory=[]; events=[];
+  render();
+  alert('All data cleared.');
+});
+
 // ---- THEME ----
 const savedTheme=localStorage.getItem('training_theme')||'dark';
 if(savedTheme==='light'){document.body.classList.add('light');document.getElementById('themeToggle').textContent='🌙';}
@@ -1567,6 +1940,7 @@ document.getElementById('themeToggle').addEventListener('click',()=>{
   const isLight=document.body.classList.toggle('light');
   document.getElementById('themeToggle').textContent=isLight?'🌙':'☀️';
   localStorage.setItem('training_theme',isLight?'light':'dark');
+  document.querySelectorAll('.theme-pill').forEach(b=>b.classList.toggle('active',b.dataset.mode===(isLight?'light':'dark')));
 });
 
 // ---- EXPORT / IMPORT ----
