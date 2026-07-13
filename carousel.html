@@ -129,7 +129,10 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--a
     <h1>Content Studio</h1>
     <div class="sub">Carousels &amp; Threads</div>
   </div>
-  <a class="back-link" href="index.html">&larr; Training Log</a>
+  <div class="row">
+    <button class="btn small" id="resetStudioBtn">Clear Draft</button>
+    <a class="back-link" href="index.html">&larr; Training Log</a>
+  </div>
 </div>
 
 <div class="mode-tabs">
@@ -603,6 +606,7 @@ function renderSlideList() {
     });
     el.appendChild(row);
   });
+  scheduleSave();
 }
 
 const LAYOUTS = ['cover','stat','quote','list','photo'];
@@ -695,6 +699,7 @@ function renderCanvas() {
   mainCanvas.width = dim.w; mainCanvas.height = dim.h;
   const idx = slides.findIndex(x=>x.id===s.id);
   drawSlide(mainCanvas.getContext('2d'), dim.w, dim.h, s, idx, slides.length);
+  scheduleSave();
 }
 
 function renderAll() { renderSlideList(); renderEditor(); renderCanvas(); }
@@ -808,6 +813,7 @@ function renderSplit() {
     strip.appendChild(tile);
     splitTileCanvases.push(tile);
   }
+  scheduleSave();
 }
 
 document.getElementById('downloadSplitAllBtn').addEventListener('click', async () => {
@@ -896,7 +902,10 @@ function renderThreadPosts() {
     div.querySelector('[data-act=del]').addEventListener('click', () => { if (threadPosts.length<=1) { toast('At least one post is required'); return; } threadPosts.splice(i,1); renderThreadPosts(); });
     el.appendChild(div);
   });
+  scheduleSave();
 }
+
+document.getElementById('threadSource').addEventListener('input', scheduleSave);
 
 function copyText(text, msg) {
   navigator.clipboard.writeText(text).then(()=>toast(msg)).catch(()=>toast('Copy failed — select and copy manually'));
@@ -916,12 +925,124 @@ document.getElementById('importStatsThreadBtn').addEventListener('click', () => 
   renderThreadPosts();
 });
 
+// ==================== PERSISTENCE (DRAFT AUTOSAVE) ====================
+const STORAGE_KEY = 'training_log_content_studio_v1';
+let saveTimer = null;
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveState, 400);
+}
+
+function serializeSlide(s) {
+  return {
+    id: s.id, layout: s.layout, kicker: s.kicker, title: s.title, subtitle: s.subtitle,
+    statValue: s.statValue, statLabel: s.statLabel, quote: s.quote, attribution: s.attribution,
+    listItems: s.listItems, showHint: s.showHint,
+    photoSrc: s.photoImg ? s.photoImg.src : null,
+  };
+}
+
+let lastQuotaWarn = 0;
+function warnQuota() {
+  const now = Date.now();
+  if (now - lastQuotaWarn > 5000) { toast('Draft saved without photos — too large for local storage'); lastQuotaWarn = now; }
+}
+
+function saveState() {
+  const state = {
+    aspect, themeAccent: theme.accent, handle, activeSlideId,
+    slides: slides.map(serializeSlide),
+    split: {
+      count: document.getElementById('splitCountInput').value,
+      aspect: document.getElementById('splitAspectSelect').value,
+      overlay: document.getElementById('splitOverlayInput').value,
+      imageSrc: splitImage ? splitImage.src : null,
+    },
+    threads: {
+      source: document.getElementById('threadSource').value,
+      posts: threadPosts,
+      numbered: document.getElementById('numberToggle').checked,
+    },
+  };
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    try {
+      state.slides.forEach(s => s.photoSrc = null);
+      state.split.imageSrc = null;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      warnQuota();
+    } catch (e2) { /* storage unavailable — draft won't persist */ }
+  }
+}
+
+function loadState() {
+  let raw;
+  try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { return false; }
+  if (!raw) return false;
+  let state;
+  try { state = JSON.parse(raw); } catch (e) { return false; }
+  if (!state || !Array.isArray(state.slides) || !state.slides.length) return false;
+
+  aspect = state.aspect || '4:5';
+  document.getElementById('aspectSelect').value = aspect;
+  theme = THEMES.find(t => t.accent === state.themeAccent) || THEMES[0];
+  document.querySelectorAll('#themeSwatches .swatch').forEach((sw,i) => sw.classList.toggle('active', THEMES[i]===theme));
+  handle = state.handle || '';
+  document.getElementById('handleInput').value = handle;
+
+  slides = state.slides.map(obj => {
+    const s = newSlide(obj.layout, obj);
+    if (obj.photoSrc) {
+      const img = new Image();
+      img.onload = () => renderCanvas();
+      img.src = obj.photoSrc;
+      s.photoImg = img;
+    }
+    return s;
+  });
+  slides.forEach(s => { const n = parseInt(String(s.id).replace('s','')); if (!isNaN(n) && n >= slideSeq) slideSeq = n+1; });
+  activeSlideId = (state.activeSlideId && slides.some(s=>s.id===state.activeSlideId)) ? state.activeSlideId : slides[0].id;
+
+  if (state.split) {
+    if (state.split.count) document.getElementById('splitCountInput').value = state.split.count;
+    if (state.split.aspect) document.getElementById('splitAspectSelect').value = state.split.aspect;
+    if (state.split.overlay) document.getElementById('splitOverlayInput').value = state.split.overlay;
+    if (state.split.imageSrc) {
+      const img = new Image();
+      img.onload = () => {
+        splitImage = img;
+        dz.textContent = 'Image restored from draft';
+        dz.classList.add('has-image');
+        renderSplit();
+      };
+      img.src = state.split.imageSrc;
+    }
+  }
+
+  if (state.threads) {
+    document.getElementById('threadSource').value = state.threads.source || '';
+    threadPosts = (state.threads.posts && state.threads.posts.length) ? state.threads.posts : [''];
+    document.getElementById('numberToggle').checked = !!state.threads.numbered;
+  }
+
+  return true;
+}
+
+document.getElementById('resetStudioBtn').addEventListener('click', () => {
+  if (!confirm('Clear your saved draft and reset the studio? This cannot be undone.')) return;
+  try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
+  location.reload();
+});
+
 // ==================== INIT ====================
 function boot() {
-  initDefaultSlides();
+  const restored = loadState();
+  if (!restored) initDefaultSlides();
   renderAll();
   renderSplit();
   renderThreadPosts();
+  if (restored) toast('Draft restored');
 }
 if (document.fonts && document.fonts.ready) {
   Promise.all([
