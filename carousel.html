@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Content Studio — Training Log</title>
+<meta name="theme-color" content="#0a0a0a">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;700;900&family=Barlow:wght@400;500&display=swap');
+
+:root {
+  --bg: #0a0a0a;
+  --surface: #141414;
+  --surface2: #1a1a1a;
+  --border: #242424;
+  --accent: #FF6B00;
+  --text: #f0f0f0;
+  --muted: #666;
+  --muted2: #999;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { min-height: 100%; }
+body { background: var(--bg); color: var(--text); font-family: 'Barlow', sans-serif; }
+
+a { color: inherit; }
+
+.app-header {
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px 10px;
+  display: flex; justify-content: space-between; align-items: flex-end;
+  position: sticky; top: 0; z-index: 50;
+}
+.app-header h1 { font-family: 'Barlow Condensed', sans-serif; font-size: 1.5rem; font-weight: 900; color: var(--accent); line-height: 1; text-transform: uppercase; }
+.app-header .sub { font-family: 'Barlow Condensed', sans-serif; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted2); }
+.back-link { font-family: 'Barlow Condensed', sans-serif; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted2); text-decoration: none; border: 1px solid var(--border); padding: 4px 8px; }
+.back-link:hover { border-color: var(--accent); color: var(--accent); }
+
+.mode-tabs { display: flex; gap: 6px; padding: 12px 16px 0; }
+.mode-tab { flex: 1; background: var(--surface); border: 1px solid var(--border); color: var(--muted2); padding: 9px; font-family: 'Barlow Condensed', sans-serif; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; }
+.mode-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.view { display: none; padding: 14px 16px 40px; }
+.view.active { display: block; }
+
+.section-title { font-family: 'Barlow Condensed', sans-serif; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted2); margin-bottom: 8px; }
+
+.btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 7px 12px; font-family: 'Barlow Condensed', sans-serif; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { color: #fff; opacity: 0.9; }
+.btn.danger:hover { border-color: #ef4444; color: #ef4444; }
+.btn.small { padding: 4px 8px; font-size: 0.65rem; }
+.btn:disabled { opacity: 0.35; cursor: default; }
+
+.row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.row.between { justify-content: space-between; }
+
+.card { background: var(--surface); border: 1px solid var(--border); padding: 12px; margin-bottom: 12px; }
+
+label.field-label { display: block; font-family: 'Barlow Condensed', sans-serif; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted2); margin: 10px 0 4px; }
+label.field-label:first-child { margin-top: 0; }
+input[type=text], input[type=number], textarea, select {
+  width: 100%; background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+  padding: 8px 9px; font-family: 'Barlow', sans-serif; font-size: 0.85rem;
+}
+textarea { resize: vertical; min-height: 44px; font-family: 'Barlow', sans-serif; }
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
+
+.swatch-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.swatch { width: 30px; height: 30px; border: 2px solid var(--border); cursor: pointer; }
+.swatch.active { border-color: #fff; }
+
+/* ---- CAROUSEL LAYOUT ---- */
+.studio-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 880px) {
+  .studio-grid.multi { grid-template-columns: 230px 1fr 260px; align-items: start; }
+}
+
+.slide-list { display: flex; flex-direction: column; gap: 6px; }
+.slide-item { background: var(--surface); border: 1px solid var(--border); padding: 7px 8px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.slide-item.active { border-color: var(--accent); }
+.slide-item .si-num { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; color: var(--muted); width: 18px; flex-shrink: 0; }
+.slide-item.active .si-num { color: var(--accent); }
+.slide-item .si-info { flex: 1; min-width: 0; }
+.slide-item .si-layout { font-family: 'Barlow Condensed', sans-serif; font-size: 0.6rem; text-transform: uppercase; color: var(--muted2); letter-spacing: 0.06em; }
+.slide-item .si-title { font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slide-item .si-actions { display: flex; gap: 3px; flex-shrink: 0; }
+.si-actions button { background: none; border: none; color: var(--muted2); cursor: pointer; font-size: 0.75rem; padding: 2px 3px; }
+.si-actions button:hover { color: var(--accent); }
+
+.canvas-pane { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.canvas-pane canvas { width: 100%; max-width: 320px; height: auto; background: #111; border: 1px solid var(--border); display: block; }
+
+.editor-pane .layout-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 4px; }
+.layout-picker button { background: var(--surface2); border: 1px solid var(--border); color: var(--muted2); padding: 8px 2px; font-family: 'Barlow Condensed', sans-serif; font-size: 0.62rem; text-transform: uppercase; cursor: pointer; }
+.layout-picker button.active { border-color: var(--accent); color: var(--accent); }
+
+.list-rows { display: flex; flex-direction: column; gap: 6px; }
+.list-row { display: flex; gap: 6px; }
+.list-row input { flex: 1; }
+.list-row button { flex-shrink: 0; }
+
+/* ---- SPLIT MODE ---- */
+.split-strip { display: flex; gap: 3px; overflow-x: auto; padding-bottom: 6px; }
+.split-strip canvas { height: 190px; width: auto; flex-shrink: 0; border: 1px solid var(--border); background: #111; }
+.dropzone { border: 1px dashed var(--border); padding: 22px 12px; text-align: center; cursor: pointer; color: var(--muted2); font-family: 'Barlow Condensed', sans-serif; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; }
+.dropzone:hover { border-color: var(--accent); color: var(--accent); }
+.dropzone.has-image { color: var(--text); }
+
+/* ---- THREADS ---- */
+.thread-post { background: var(--surface); border: 1px solid var(--border); padding: 10px; margin-bottom: 8px; }
+.thread-post-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.thread-post-hdr .tp-label { font-family: 'Barlow Condensed', sans-serif; font-size: 0.65rem; text-transform: uppercase; color: var(--muted2); letter-spacing: 0.06em; }
+.thread-post-hdr .tp-count { font-family: 'Barlow Condensed', sans-serif; font-size: 0.65rem; color: var(--muted); }
+.thread-post-hdr .tp-count.over { color: #ef4444; }
+.thread-post textarea { min-height: 70px; }
+
+.hint { font-size: 0.72rem; color: var(--muted2); margin-top: 4px; }
+.toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--surface2); border: 1px solid var(--accent); color: var(--text); padding: 9px 16px; font-family: 'Barlow Condensed', sans-serif; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div>
+    <h1>Content Studio</h1>
+    <div class="sub">Carousels &amp; Threads</div>
+  </div>
+  <div class="row">
+    <button class="btn small" id="resetStudioBtn">Clear Draft</button>
+    <a class="back-link" href="index.html">&larr; Training Log</a>
+  </div>
+</div>
+
+<div class="mode-tabs">
+  <button class="mode-tab active" data-mode="carousel">Carousel</button>
+  <button class="mode-tab" data-mode="threads">Threads</button>
+</div>
+
+<!-- ============ CAROUSEL VIEW ============ -->
+<div class="view active" id="view-carousel">
+
+  <div class="row between" style="margin-bottom:12px;">
+    <div class="row">
+      <button class="btn" id="subModeMulti">Multi-Slide</button>
+      <button class="btn" id="subModeSplit">Split Image (Seamless)</button>
+    </div>
+    <button class="btn" id="importStatsCarouselBtn">Import Training Stats</button>
+  </div>
+
+  <div class="card row between">
+    <div class="row">
+      <div>
+        <label class="field-label" style="margin:0 0 4px;">Aspect</label>
+        <select id="aspectSelect" style="width:auto;">
+          <option value="4:5">Portrait 4:5 (1080×1350)</option>
+          <option value="1:1">Square 1:1 (1080×1080)</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" style="margin:0 0 4px;">Theme</label>
+        <div class="swatch-row" id="themeSwatches"></div>
+      </div>
+      <div>
+        <label class="field-label" style="margin:0 0 4px;">Handle / Watermark</label>
+        <input type="text" id="handleInput" placeholder="@yourhandle" style="width:140px;">
+      </div>
+    </div>
+  </div>
+
+  <!-- MULTI-SLIDE MODE -->
+  <div id="multiModeView">
+    <div class="studio-grid multi">
+      <div>
+        <div class="section-title">Slides</div>
+        <div class="slide-list" id="slideList"></div>
+        <button class="btn" id="addSlideBtn" style="width:100%; margin-top:8px;">+ Add Slide</button>
+      </div>
+      <div class="canvas-pane">
+        <canvas id="mainCanvas" width="1080" height="1350"></canvas>
+        <div class="row">
+          <button class="btn primary" id="downloadSlideBtn">Download This Slide</button>
+          <button class="btn" id="downloadAllBtn">Download All (PNG)</button>
+        </div>
+        <div class="hint">10-slide limit on Instagram carousels. Browser may prompt to allow multiple downloads.</div>
+      </div>
+      <div class="editor-pane card" id="editorPane"></div>
+    </div>
+  </div>
+
+  <!-- SPLIT IMAGE MODE -->
+  <div id="splitModeView" style="display:none;">
+    <div class="card">
+      <div class="dropzone" id="splitDropzone">Click to upload an image, or drag one here</div>
+      <input type="file" id="splitFileInput" accept="image/*" style="display:none;">
+      <div class="row" style="margin-top:12px;">
+        <div>
+          <label class="field-label" style="margin:0 0 4px;">Slides</label>
+          <input type="number" id="splitCountInput" min="2" max="10" value="5" style="width:70px;">
+        </div>
+        <div>
+          <label class="field-label" style="margin:0 0 4px;">Tile Shape</label>
+          <select id="splitAspectSelect" style="width:auto;">
+            <option value="1:1">Square 1:1</option>
+            <option value="4:5">Portrait 4:5</option>
+          </select>
+        </div>
+      </div>
+      <label class="field-label">Optional Overlay Headline (spans the whole panorama)</label>
+      <input type="text" id="splitOverlayInput" placeholder="e.g. 2026 GOALS">
+    </div>
+    <div class="section-title">Preview — swipe order left to right</div>
+    <div class="split-strip" id="splitStrip"></div>
+    <div class="row" style="margin-top:10px;">
+      <button class="btn primary" id="downloadSplitAllBtn">Download All Tiles (PNG)</button>
+    </div>
+    <div class="hint">Post these to Instagram in this exact order for the image to read seamlessly across the swipe.</div>
+  </div>
+
+</div>
+
+<!-- ============ THREADS VIEW ============ -->
+<div class="view" id="view-threads">
+  <div class="card">
+    <label class="field-label" style="margin-top:0;">Compose</label>
+    <textarea id="threadSource" placeholder="Write your post here. Use blank lines between paragraphs — the splitter will break long text into separate Threads posts at natural breaks."></textarea>
+    <div class="row" style="margin-top:8px;">
+      <button class="btn primary" id="splitThreadBtn">Split into Threads Posts (500 char limit)</button>
+      <button class="btn" id="importStatsThreadBtn">Import Training Stats</button>
+    </div>
+  </div>
+
+  <div class="row between" style="margin-bottom:8px;">
+    <div class="section-title" style="margin-bottom:0;">Posts</div>
+    <div class="row">
+      <label style="font-size:0.72rem; color:var(--muted2); display:flex; align-items:center; gap:5px;"><input type="checkbox" id="numberToggle" style="width:auto;"> Number posts (1/N)</label>
+      <button class="btn small" id="addPostBtn">+ Add Post</button>
+      <button class="btn small" id="copyAllBtn">Copy All</button>
+    </div>
+  </div>
+  <div id="threadPostList"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== SHARED STATE / HELPERS ====================
+const THEMES = [
+  { name:'Accent', accent:'#FF6B00' },
+  { name:'Gi',      accent:'#e91e8c' },
+  { name:'No-Gi',   accent:'#f472b6' },
+  { name:'Weights', accent:'#a78bfa' },
+  { name:'Cardio',  accent:'#38bdf8' },
+  { name:'Mono',    accent:'#ffffff' },
+];
+const ASPECTS = { '1:1': {w:1080,h:1080}, '4:5': {w:1080,h:1350} };
+
+let theme = THEMES[0];
+let handle = '';
+let aspect = '4:5';
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._h);
+  toast._h = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+function hexA(hex, alpha) {
+  return hex + alpha;
+}
+
+function getTrainingSummary() {
+  let sessions=[], beltHistory=[], milestones=[], settings={};
+  try { sessions = JSON.parse(localStorage.getItem('training_sessions')||'[]'); } catch(e){}
+  try { beltHistory = JSON.parse(localStorage.getItem('training_belt_history')||'[]'); } catch(e){}
+  try { milestones = JSON.parse(localStorage.getItem('training_milestones')||'[]'); } catch(e){}
+  try { settings = JSON.parse(localStorage.getItem('training_settings')||'{}'); } catch(e){}
+
+  const CAT = { gi:'Mat', nogi:'Mat', wht:'Strength', cardio:'Cardio' };
+  const catOf = t => CAT[t] || 'Other';
+
+  const now = new Date();
+  const weekAgo = new Date(now); weekAgo.setDate(now.getDate()-7);
+  const wk = sessions.filter(s => s.date && new Date(s.date+'T12:00:00') >= weekAgo);
+  const byCat = {};
+  wk.forEach(s => { const c=catOf(s.type); byCat[c]=(byCat[c]||0)+(parseFloat(s.duration)||0); });
+  const totalHoursWeek = wk.reduce((a,s)=>a+(parseFloat(s.duration)||0),0);
+  const totalHoursAll = sessions.reduce((a,s)=>a+(parseFloat(s.duration)||0),0);
+
+  let belt=null, beltDur='';
+  if (beltHistory.length) {
+    belt = [...beltHistory].sort((a,b)=> a.date<b.date?1:-1)[0];
+    const f=new Date(belt.date+'T12:00:00'), days=Math.round((now-f)/86400000);
+    beltDur = days<30 ? days+'d' : days<365 ? Math.floor(days/30)+'mo' : Math.floor(days/365)+'y';
+  }
+
+  let lastMilestone=null;
+  if (milestones.length) lastMilestone = [...milestones].sort((a,b)=> a.date<b.date?1:-1)[0];
+
+  let daysToEvent=null;
+  if (settings.eventDate) daysToEvent = Math.ceil((new Date(settings.eventDate+'T12:00:00')-now)/86400000);
+
+  return { sessionCountWeek: wk.length, totalHoursWeek, byCat, totalHoursAll, totalSessionsAll: sessions.length, belt, beltDur, lastMilestone, settings, daysToEvent };
+}
+
+// ==================== MODE SWITCHING ====================
+document.querySelectorAll('.mode-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mode-tab').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const m = btn.dataset.mode;
+    document.getElementById('view-carousel').classList.toggle('active', m==='carousel');
+    document.getElementById('view-threads').classList.toggle('active', m==='threads');
+  });
+});
+
+document.getElementById('handleInput').addEventListener('input', e => { handle = e.target.value.trim(); renderCanvas(); });
+document.getElementById('aspectSelect').addEventListener('change', e => { aspect = e.target.value; renderCanvas(); });
+
+const themeSwatches = document.getElementById('themeSwatches');
+THEMES.forEach((t,i) => {
+  const s = document.createElement('div');
+  s.className = 'swatch' + (i===0?' active':'');
+  s.style.background = t.accent;
+  s.title = t.name;
+  s.addEventListener('click', () => {
+    theme = t;
+    document.querySelectorAll('#themeSwatches .swatch').forEach(x=>x.classList.remove('active'));
+    s.classList.add('active');
+    renderCanvas();
+  });
+  themeSwatches.appendChild(s);
+});
+
+// ==================== CANVAS DRAW HELPERS ====================
+function paintBackground(ctx, w, h, accent) {
+  const grad = ctx.createLinearGradient(0,0,w,h);
+  grad.addColorStop(0, '#181818');
+  grad.addColorStop(1, '#0a0a0a');
+  ctx.fillStyle = grad; ctx.fillRect(0,0,w,h);
+  const rg = ctx.createRadialGradient(w*0.85,h*0.06,0, w*0.85,h*0.06, w*0.65);
+  rg.addColorStop(0, hexA(accent,'3d'));
+  rg.addColorStop(1, hexA(accent,'00'));
+  ctx.fillStyle = rg; ctx.fillRect(0,0,w,h);
+  ctx.fillStyle = accent;
+  ctx.fillRect(0, 0, w, Math.max(6, h*0.008));
+}
+
+function wrapCentered(ctx, text, cx, cy, maxWidth, lineHeight) {
+  const words = String(text||'').split(/\s+/).filter(Boolean);
+  const lines = []; let line = '';
+  words.forEach(w => {
+    const test = line ? line+' '+w : w;
+    if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = w; }
+    else line = test;
+  });
+  if (line) lines.push(line);
+  const totalH = lines.length * lineHeight;
+  let y = cy - totalH/2 + lineHeight/2;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  lines.forEach(l => { ctx.fillText(l, cx, y); y += lineHeight; });
+  return lines.length * lineHeight;
+}
+
+function wrapLeftTop(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = String(text||'').split(/\s+/).filter(Boolean);
+  const lines = []; let line = '';
+  words.forEach(w => {
+    const test = line ? line+' '+w : w;
+    if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = w; }
+    else line = test;
+  });
+  if (line) lines.push(line);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  lines.forEach((l,i) => ctx.fillText(l, x, y + i*lineHeight));
+  return y + lines.length*lineHeight;
+}
+
+function drawBadge(ctx, w, h, idx, total) {
+  if (total < 2) return;
+  const label = (idx+1)+'/'+total;
+  ctx.font = '700 24px Barlow Condensed';
+  const tw = ctx.measureText(label).width;
+  const padX = 16, padY = 9, bw = tw+padX*2, bh = 40;
+  const bx = w - bw - w*0.045, by = h - bh - h*0.035;
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.fillRect(bx, by, bw, bh);
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(label, bx+bw/2, by+bh/2+1);
+}
+
+function drawWatermark(ctx, w, h) {
+  if (!handle) return;
+  ctx.font = '500 22px Barlow';
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText(handle, w*0.06, h - h*0.035);
+}
+
+function drawSlide(ctx, w, h, slide, idx, total) {
+  ctx.clearRect(0,0,w,h);
+  const accent = theme.accent;
+  paintBackground(ctx, w, h, accent);
+  const padX = w*0.09;
+
+  if (slide.layout === 'photo' && slide.photoImg) {
+    const img = slide.photoImg;
+    const scale = Math.max(w/img.width, h/img.height);
+    const iw = img.width*scale, ih = img.height*scale;
+    ctx.drawImage(img, (w-iw)/2, (h-ih)/2, iw, ih);
+    const grad = ctx.createLinearGradient(0, h*0.45, 0, h);
+    grad.addColorStop(0, 'rgba(0,0,0,0)');
+    grad.addColorStop(1, 'rgba(0,0,0,0.85)');
+    ctx.fillStyle = grad; ctx.fillRect(0,0,w,h);
+  }
+
+  if (slide.layout === 'cover') {
+    if (slide.kicker) {
+      ctx.font = '700 30px Barlow Condensed';
+      ctx.fillStyle = accent; ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+      ctx.fillText(slide.kicker.toUpperCase(), padX, h*0.30);
+    }
+    ctx.font = '900 84px Barlow Condensed';
+    ctx.fillStyle = '#fff';
+    wrapLeftTopFrom(ctx, slide.title, padX, h*0.40, w-padX*2, 82);
+    if (slide.subtitle) {
+      ctx.font = '400 32px Barlow';
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+      ctx.fillText(slide.subtitle, padX, h*0.68);
+    }
+    if (slide.showHint) {
+      ctx.font = '700 26px Barlow Condensed';
+      ctx.fillStyle = accent; ctx.textAlign='left';
+      ctx.fillText('SWIPE  →', padX, h - h*0.06);
+    }
+  }
+
+  if (slide.layout === 'stat') {
+    if (slide.kicker) {
+      ctx.font = '700 30px Barlow Condensed';
+      ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
+      ctx.fillText(slide.kicker.toUpperCase(), w/2, h*0.30);
+    }
+    ctx.font = '900 190px Barlow Condensed';
+    ctx.fillStyle = accent;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(slide.statValue||'', w/2, h*0.48);
+    if (slide.statLabel) {
+      ctx.font = '700 34px Barlow Condensed';
+      ctx.fillStyle = '#fff'; ctx.textAlign='center';
+      ctx.fillText(slide.statLabel.toUpperCase(), w/2, h*0.60);
+    }
+    if (slide.subtitle) {
+      ctx.font = '400 26px Barlow';
+      ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.textAlign='center';
+      ctx.fillText(slide.subtitle, w/2, h*0.66);
+    }
+  }
+
+  if (slide.layout === 'quote') {
+    ctx.font = '900 120px Barlow Condensed';
+    ctx.fillStyle = hexA(accent,'55');
+    ctx.textAlign='left'; ctx.textBaseline='top';
+    ctx.fillText('“', padX-10, h*0.14);
+    ctx.font = 'italic 400 40px Barlow';
+    ctx.fillStyle = '#fff';
+    wrapCentered(ctx, slide.quote, w/2, h*0.46, w-padX*2, 50);
+    if (slide.attribution) {
+      ctx.font = '700 26px Barlow Condensed';
+      ctx.fillStyle = accent; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
+      ctx.fillText(slide.attribution.toUpperCase(), w/2, h*0.72);
+    }
+  }
+
+  if (slide.layout === 'list') {
+    ctx.font = '900 60px Barlow Condensed';
+    ctx.fillStyle = '#fff'; ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+    ctx.fillText(slide.title||'', padX, h*0.22);
+    let y = h*0.32;
+    (slide.listItems||[]).forEach(item => {
+      ctx.fillStyle = accent;
+      ctx.beginPath(); ctx.arc(padX+8, y-10, 8, 0, Math.PI*2); ctx.fill();
+      ctx.font = '700 36px Barlow Condensed';
+      ctx.fillStyle = '#fff'; ctx.textAlign='left';
+      ctx.fillText((item.label||'').toUpperCase(), padX+32, y);
+      ctx.font = '400 36px Barlow';
+      ctx.fillStyle = accent; ctx.textAlign='right';
+      ctx.fillText(item.value||'', w-padX, y);
+      y += h*0.09;
+    });
+  }
+
+  if (slide.layout === 'photo') {
+    if (slide.title) {
+      ctx.font = '900 60px Barlow Condensed';
+      ctx.fillStyle = '#fff'; ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+      wrapLeftTopFrom(ctx, slide.title, padX, h*0.84, w-padX*2, 58);
+    }
+    if (slide.subtitle) {
+      ctx.font = '400 28px Barlow';
+      ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.textAlign='left';
+      ctx.fillText(slide.subtitle, padX, h*0.92);
+    }
+  }
+
+  drawBadge(ctx, w, h, idx, total);
+  drawWatermark(ctx, w, h);
+}
+
+function wrapLeftTopFrom(ctx, text, x, yStart, maxWidth, lineHeight) {
+  const words = String(text||'').split(/\s+/).filter(Boolean);
+  const lines = []; let line = '';
+  words.forEach(w => {
+    const test = line ? line+' '+w : w;
+    if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = w; }
+    else line = test;
+  });
+  if (line) lines.push(line);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  lines.forEach((l,i) => ctx.fillText(l, x, yStart + i*lineHeight));
+}
+
+// ==================== MULTI-SLIDE BUILDER ====================
+let slides = [];
+let activeSlideId = null;
+let slideSeq = 1;
+
+function newSlide(layout, overrides) {
+  const base = {
+    id: 's'+(slideSeq++),
+    layout: layout,
+    kicker: '', title: 'New Slide', subtitle: '',
+    statValue: '', statLabel: '',
+    quote: '', attribution: '',
+    listItems: [{label:'Item', value:'1'}],
+    photoImg: null,
+    showHint: false,
+  };
+  return Object.assign(base, overrides||{});
+}
+
+function initDefaultSlides() {
+  slides = [
+    newSlide('cover', { kicker:'Training Log', title:'This Week On The Mats', subtitle:'Swipe for the breakdown', showHint:true }),
+    newSlide('stat',  { kicker:'This Week', statValue:'5.5h', statLabel:'Mat Time', subtitle:'4 sessions' }),
+  ];
+  activeSlideId = slides[0].id;
+}
+
+document.getElementById('subModeMulti').addEventListener('click', () => setCarouselSubMode('multi'));
+document.getElementById('subModeSplit').addEventListener('click', () => setCarouselSubMode('split'));
+function setCarouselSubMode(m) {
+  document.getElementById('multiModeView').style.display = m==='multi' ? '' : 'none';
+  document.getElementById('splitModeView').style.display = m==='split' ? '' : 'none';
+  document.getElementById('subModeMulti').classList.toggle('primary', m==='multi');
+  document.getElementById('subModeSplit').classList.toggle('primary', m==='split');
+}
+setCarouselSubMode('multi');
+
+function activeSlide() { return slides.find(s => s.id === activeSlideId); }
+
+function renderSlideList() {
+  const el = document.getElementById('slideList');
+  el.innerHTML = '';
+  slides.forEach((s, i) => {
+    const row = document.createElement('div');
+    row.className = 'slide-item' + (s.id===activeSlideId ? ' active' : '');
+    const label = s.layout==='stat' ? (s.statLabel||s.statValue) : s.layout==='quote' ? s.quote : s.title;
+    row.innerHTML = `
+      <div class="si-num">${i+1}</div>
+      <div class="si-info">
+        <div class="si-layout">${s.layout}</div>
+        <div class="si-title">${(label||'Untitled').slice(0,40)}</div>
+      </div>
+      <div class="si-actions">
+        <button data-act="up" title="Move up">&#8593;</button>
+        <button data-act="down" title="Move down">&#8595;</button>
+        <button data-act="dup" title="Duplicate">&#10064;</button>
+        <button data-act="del" title="Delete">&#10005;</button>
+      </div>`;
+    row.addEventListener('click', e => {
+      if (e.target.closest('.si-actions')) return;
+      activeSlideId = s.id; renderAll();
+    });
+    row.querySelectorAll('.si-actions button').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const act = btn.dataset.act;
+        if (act==='up' && i>0) { [slides[i-1],slides[i]]=[slides[i],slides[i-1]]; }
+        if (act==='down' && i<slides.length-1) { [slides[i+1],slides[i]]=[slides[i],slides[i+1]]; }
+        if (act==='dup') { const copy=Object.assign({},s,{id:'s'+(slideSeq++)}); slides.splice(i+1,0,copy); activeSlideId=copy.id; }
+        if (act==='del') {
+          if (slides.length<=1) { toast('At least one slide is required'); return; }
+          slides.splice(i,1);
+          if (activeSlideId===s.id) activeSlideId = slides[Math.max(0,i-1)].id;
+        }
+        renderAll();
+      });
+    });
+    el.appendChild(row);
+  });
+  scheduleSave();
+}
+
+const LAYOUTS = ['cover','stat','quote','list','photo'];
+function renderEditor() {
+  const s = activeSlide();
+  const el = document.getElementById('editorPane');
+  if (!s) { el.innerHTML = ''; return; }
+
+  let html = `<div class="section-title">Slide Editor</div>
+  <div class="layout-picker">
+    ${LAYOUTS.map(l => `<button data-layout="${l}" class="${s.layout===l?'active':''}">${l}</button>`).join('')}
+  </div>`;
+
+  if (s.layout==='cover') {
+    html += fieldHTML('kicker','Kicker',s.kicker) + fieldHTML('title','Title',s.title,'textarea')
+      + fieldHTML('subtitle','Subtitle',s.subtitle)
+      + `<label class="field-label"><input type="checkbox" id="f_showHint" ${s.showHint?'checked':''} style="width:auto;"> Show "Swipe" hint</label>`;
+  }
+  if (s.layout==='stat') {
+    html += fieldHTML('kicker','Kicker',s.kicker) + fieldHTML('statValue','Big Number',s.statValue)
+      + fieldHTML('statLabel','Label',s.statLabel) + fieldHTML('subtitle','Subtitle',s.subtitle);
+  }
+  if (s.layout==='quote') {
+    html += fieldHTML('quote','Quote',s.quote,'textarea') + fieldHTML('attribution','Attribution',s.attribution);
+  }
+  if (s.layout==='list') {
+    html += fieldHTML('title','Title',s.title);
+    html += `<label class="field-label">Items</label><div class="list-rows" id="listRows">`;
+    (s.listItems||[]).forEach((item,i) => {
+      html += `<div class="list-row">
+        <input type="text" data-li="${i}" data-k="label" value="${escapeAttr(item.label)}" placeholder="Label">
+        <input type="text" data-li="${i}" data-k="value" value="${escapeAttr(item.value)}" placeholder="Value" style="max-width:80px;">
+        <button class="btn small danger" data-li-del="${i}">&#10005;</button>
+      </div>`;
+    });
+    html += `</div><button class="btn small" id="addListItemBtn" style="margin-top:6px;">+ Add Item</button>`;
+  }
+  if (s.layout==='photo') {
+    html += fieldHTML('title','Caption Title',s.title) + fieldHTML('subtitle','Caption Subtitle',s.subtitle);
+    html += `<label class="field-label">Photo</label><input type="file" id="f_photo" accept="image/*">`;
+  }
+
+  el.innerHTML = html;
+
+  el.querySelectorAll('.layout-picker button').forEach(btn => {
+    btn.addEventListener('click', () => { s.layout = btn.dataset.layout; renderAll(); });
+  });
+  el.querySelectorAll('[data-field]').forEach(inp => {
+    inp.addEventListener('input', () => { s[inp.dataset.field] = inp.value; renderCanvas(); renderSlideList(); });
+  });
+  const hintBox = el.querySelector('#f_showHint');
+  if (hintBox) hintBox.addEventListener('change', () => { s.showHint = hintBox.checked; renderCanvas(); });
+
+  el.querySelectorAll('[data-li]').forEach(inp => {
+    inp.addEventListener('input', () => {
+      const i = +inp.dataset.li, k = inp.dataset.k;
+      s.listItems[i][k] = inp.value;
+      renderCanvas();
+    });
+  });
+  el.querySelectorAll('[data-li-del]').forEach(btn => {
+    btn.addEventListener('click', () => { s.listItems.splice(+btn.dataset.liDel,1); renderAll(); });
+  });
+  const addItemBtn = el.querySelector('#addListItemBtn');
+  if (addItemBtn) addItemBtn.addEventListener('click', () => { s.listItems.push({label:'Item',value:''}); renderAll(); });
+
+  const photoInput = el.querySelector('#f_photo');
+  if (photoInput) photoInput.addEventListener('change', e => {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => { s.photoImg = img; renderCanvas(); };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function fieldHTML(field, label, value, type) {
+  if (type==='textarea') return `<label class="field-label">${label}</label><textarea data-field="${field}">${escapeHtml(value||'')}</textarea>`;
+  return `<label class="field-label">${label}</label><input type="text" data-field="${field}" value="${escapeAttr(value||'')}">`;
+}
+function escapeHtml(s){ return String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function escapeAttr(s){ return String(s).replace(/"/g,'&quot;'); }
+
+const mainCanvas = document.getElementById('mainCanvas');
+function renderCanvas() {
+  const s = activeSlide(); if (!s) return;
+  const dim = ASPECTS[aspect];
+  mainCanvas.width = dim.w; mainCanvas.height = dim.h;
+  const idx = slides.findIndex(x=>x.id===s.id);
+  drawSlide(mainCanvas.getContext('2d'), dim.w, dim.h, s, idx, slides.length);
+  scheduleSave();
+}
+
+function renderAll() { renderSlideList(); renderEditor(); renderCanvas(); }
+
+document.getElementById('addSlideBtn').addEventListener('click', () => {
+  const s = newSlide('stat', { statValue:'0', statLabel:'New Stat' });
+  slides.push(s); activeSlideId = s.id; renderAll();
+});
+
+document.getElementById('downloadSlideBtn').addEventListener('click', () => {
+  mainCanvas.toBlob(blob => downloadBlob(blob, 'slide-'+(slides.findIndex(s=>s.id===activeSlideId)+1)+'.png'));
+});
+
+document.getElementById('downloadAllBtn').addEventListener('click', async () => {
+  const dim = ASPECTS[aspect];
+  for (let i=0;i<slides.length;i++) {
+    const c = document.createElement('canvas'); c.width=dim.w; c.height=dim.h;
+    drawSlide(c.getContext('2d'), dim.w, dim.h, slides[i], i, slides.length);
+    await new Promise(res => c.toBlob(blob => { downloadBlob(blob, 'slide-'+(i+1)+'.png'); res(); }));
+    await new Promise(res => setTimeout(res, 250));
+  }
+  toast('Downloaded '+slides.length+' slides');
+});
+
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click();
+  a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 3000);
+}
+
+document.getElementById('importStatsCarouselBtn').addEventListener('click', () => {
+  const s = getTrainingSummary();
+  if (!s.totalSessionsAll) { toast('No training data found on this device'); return; }
+  if (slides.length && !confirm('This replaces your current slides with an auto-generated recap. Continue?')) return;
+  const arr = [];
+  arr.push(newSlide('cover', { kicker:'Training Recap', title: s.settings.eventName ? 'Road to '+s.settings.eventName : 'This Week On The Mats', subtitle: s.sessionCountWeek+' sessions logged', showHint:true }));
+  arr.push(newSlide('stat', { kicker:'Last 7 Days', statValue: s.totalHoursWeek.toFixed(1)+'h', statLabel:'Mat Time', subtitle: s.sessionCountWeek+' sessions' }));
+  const items = Object.entries(s.byCat).map(([k,v]) => ({label:k, value: v.toFixed(1)+'h'}));
+  if (items.length) arr.push(newSlide('list', { title:'Breakdown', listItems: items }));
+  if (s.belt) arr.push(newSlide('stat', { kicker:'Current Rank', statValue: (s.belt.belt||'').toUpperCase(), statLabel: (s.belt.stripes?s.belt.stripes+' Stripes · ':'')+s.beltDur+' at this belt' }));
+  if (s.lastMilestone) arr.push(newSlide('quote', { quote: s.lastMilestone.title || 'New milestone', attribution: s.lastMilestone.date }));
+  if (s.daysToEvent!=null && s.daysToEvent>=0) arr.push(newSlide('stat', { kicker:'Countdown', statValue: s.daysToEvent+'d', statLabel: s.settings.eventName||'Next Event' }));
+  arr.push(newSlide('cover', { kicker:'', title:'See you on the mats', subtitle: handle||'@yourhandle', showHint:false }));
+  slides = arr; activeSlideId = slides[0].id; renderAll();
+});
+
+// ==================== SPLIT IMAGE (SEAMLESS) MODE ====================
+let splitImage = null;
+let splitTileCanvases = [];
+
+document.getElementById('splitDropzone').addEventListener('click', () => document.getElementById('splitFileInput').click());
+document.getElementById('splitFileInput').addEventListener('change', e => handleSplitFile(e.target.files[0]));
+const dz = document.getElementById('splitDropzone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('has-image'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('has-image'));
+dz.addEventListener('drop', e => { e.preventDefault(); handleSplitFile(e.dataTransfer.files[0]); });
+
+function handleSplitFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => { splitImage = img; dz.textContent = file.name; dz.classList.add('has-image'); renderSplit(); };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+['splitCountInput','splitAspectSelect','splitOverlayInput'].forEach(id => {
+  document.getElementById(id).addEventListener('input', renderSplit);
+  document.getElementById(id).addEventListener('change', renderSplit);
+});
+
+function renderSplit() {
+  const count = Math.max(2, Math.min(10, parseInt(document.getElementById('splitCountInput').value)||5));
+  const tileAspect = document.getElementById('splitAspectSelect').value;
+  const overlay = document.getElementById('splitOverlayInput').value.trim();
+  const dim = ASPECTS[tileAspect];
+  const totalW = dim.w*count, totalH = dim.h;
+
+  const giant = document.createElement('canvas'); giant.width = totalW; giant.height = totalH;
+  const gctx = giant.getContext('2d');
+
+  if (splitImage) {
+    const scale = Math.max(totalW/splitImage.width, totalH/splitImage.height);
+    const iw = splitImage.width*scale, ih = splitImage.height*scale;
+    gctx.drawImage(splitImage, (totalW-iw)/2, (totalH-ih)/2, iw, ih);
+  } else {
+    paintBackground(gctx, totalW, totalH, theme.accent);
+  }
+
+  if (overlay) {
+    gctx.fillStyle = 'rgba(0,0,0,0.35)';
+    gctx.fillRect(0, totalH*0.38, totalW, totalH*0.24);
+    gctx.font = '900 '+Math.round(totalH*0.16)+'px Barlow Condensed';
+    gctx.fillStyle = '#fff';
+    gctx.textAlign = 'center'; gctx.textBaseline = 'middle';
+    gctx.fillText(overlay.toUpperCase(), totalW/2, totalH*0.5, totalW*0.94);
+  }
+
+  const strip = document.getElementById('splitStrip');
+  strip.innerHTML = '';
+  splitTileCanvases = [];
+  for (let i=0;i<count;i++) {
+    const tile = document.createElement('canvas'); tile.width = dim.w; tile.height = dim.h;
+    const tctx = tile.getContext('2d');
+    tctx.drawImage(giant, i*dim.w, 0, dim.w, dim.h, 0, 0, dim.w, dim.h);
+    drawBadge(tctx, dim.w, dim.h, i, count);
+    drawWatermark(tctx, dim.w, dim.h);
+    strip.appendChild(tile);
+    splitTileCanvases.push(tile);
+  }
+  scheduleSave();
+}
+
+document.getElementById('downloadSplitAllBtn').addEventListener('click', async () => {
+  if (!splitTileCanvases.length) { toast('Add an image or overlay text first'); return; }
+  for (let i=0;i<splitTileCanvases.length;i++) {
+    await new Promise(res => splitTileCanvases[i].toBlob(blob => { downloadBlob(blob, 'seamless-'+(i+1)+'.png'); res(); }));
+    await new Promise(res => setTimeout(res, 250));
+  }
+  toast('Downloaded '+splitTileCanvases.length+' tiles');
+});
+
+// ==================== THREADS ====================
+let threadPosts = [''];
+
+function splitIntoThreads(text, limit) {
+  limit = limit || 490;
+  const paras = text.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean);
+  const posts = []; let cur = '';
+  const pushCur = () => { if (cur.trim()) posts.push(cur.trim()); cur=''; };
+  paras.forEach(para => {
+    if ((cur ? cur+'\n\n'+para : para).length <= limit) { cur = cur ? cur+'\n\n'+para : para; return; }
+    if (cur) pushCur();
+    if (para.length <= limit) { cur = para; return; }
+    const sentences = para.match(/[^.!?]+[.!?]*\s*/g) || [para];
+    let chunk = '';
+    sentences.forEach(sen => {
+      if ((chunk+sen).length <= limit) { chunk += sen; return; }
+      if (chunk) posts.push(chunk.trim());
+      if (sen.length <= limit) { chunk = sen; return; }
+      const words = sen.split(' '); let w = '';
+      words.forEach(word => {
+        if ((w+' '+word).trim().length <= limit) w = (w+' '+word).trim();
+        else { if (w) posts.push(w); w = word; }
+      });
+      chunk = w;
+    });
+    if (chunk) cur = chunk;
+  });
+  pushCur();
+  return posts.length ? posts : [''];
+}
+
+document.getElementById('splitThreadBtn').addEventListener('click', () => {
+  const text = document.getElementById('threadSource').value.trim();
+  if (!text) { toast('Write something first'); return; }
+  threadPosts = splitIntoThreads(text, 490);
+  renderThreadPosts();
+});
+
+document.getElementById('addPostBtn').addEventListener('click', () => { threadPosts.push(''); renderThreadPosts(); });
+
+document.getElementById('numberToggle').addEventListener('change', renderThreadPosts);
+
+document.getElementById('copyAllBtn').addEventListener('click', () => {
+  const numbered = document.getElementById('numberToggle').checked;
+  const text = threadPosts.map((p,i) => (numbered ? (i+1)+'/'+threadPosts.length+' ' : '') + p).join('\n\n---\n\n');
+  copyText(text, 'Copied all posts');
+});
+
+function renderThreadPosts() {
+  const el = document.getElementById('threadPostList');
+  const numbered = document.getElementById('numberToggle').checked;
+  el.innerHTML = '';
+  threadPosts.forEach((p, i) => {
+    const prefix = numbered ? (i+1)+'/'+threadPosts.length+' ' : '';
+    const len = prefix.length + p.length;
+    const div = document.createElement('div');
+    div.className = 'thread-post';
+    div.innerHTML = `
+      <div class="thread-post-hdr">
+        <span class="tp-label">Post ${i+1}/${threadPosts.length}${numbered?' · prefixed "'+prefix.trim()+'"':''}</span>
+        <span class="tp-count ${len>500?'over':''}">${len}/500</span>
+      </div>
+      <textarea data-i="${i}">${escapeHtml(p)}</textarea>
+      <div class="row" style="margin-top:6px;">
+        <button class="btn small" data-act="copy">Copy</button>
+        <button class="btn small" data-act="up">&#8593;</button>
+        <button class="btn small" data-act="down">&#8595;</button>
+        <button class="btn small danger" data-act="del">Delete</button>
+      </div>`;
+    const ta = div.querySelector('textarea');
+    ta.addEventListener('input', () => { threadPosts[i] = ta.value; renderThreadPosts(); });
+    div.querySelector('[data-act=copy]').addEventListener('click', () => copyText(prefix+p, 'Copied post '+(i+1)));
+    div.querySelector('[data-act=up]').addEventListener('click', () => { if (i>0) { [threadPosts[i-1],threadPosts[i]]=[threadPosts[i],threadPosts[i-1]]; renderThreadPosts(); } });
+    div.querySelector('[data-act=down]').addEventListener('click', () => { if (i<threadPosts.length-1) { [threadPosts[i+1],threadPosts[i]]=[threadPosts[i],threadPosts[i+1]]; renderThreadPosts(); } });
+    div.querySelector('[data-act=del]').addEventListener('click', () => { if (threadPosts.length<=1) { toast('At least one post is required'); return; } threadPosts.splice(i,1); renderThreadPosts(); });
+    el.appendChild(div);
+  });
+  scheduleSave();
+}
+
+document.getElementById('threadSource').addEventListener('input', scheduleSave);
+
+function copyText(text, msg) {
+  navigator.clipboard.writeText(text).then(()=>toast(msg)).catch(()=>toast('Copy failed — select and copy manually'));
+}
+
+document.getElementById('importStatsThreadBtn').addEventListener('click', () => {
+  const s = getTrainingSummary();
+  if (!s.totalSessionsAll) { toast('No training data found on this device'); return; }
+  const catLine = Object.entries(s.byCat).map(([k,v]) => v.toFixed(1)+'h '+k).join(', ');
+  let text = 'This week on the mats: '+s.sessionCountWeek+' sessions, '+s.totalHoursWeek.toFixed(1)+' hours total'+(catLine?' ('+catLine+')':'')+'.';
+  if (s.belt) text += ' Currently a '+s.belt.belt+' belt'+(s.belt.stripes?' with '+s.belt.stripes+' stripes':'')+', training for '+s.beltDur+'.';
+  if (s.lastMilestone) text += ' Recent milestone: '+s.lastMilestone.title+'.';
+  if (s.daysToEvent!=null && s.daysToEvent>=0) text += ' '+s.daysToEvent+' days until '+(s.settings.eventName||'next event')+'.';
+  text += ' Consistency over intensity.';
+  document.getElementById('threadSource').value = text;
+  threadPosts = [text];
+  renderThreadPosts();
+});
+
+// ==================== PERSISTENCE (DRAFT AUTOSAVE) ====================
+const STORAGE_KEY = 'training_log_content_studio_v1';
+let saveTimer = null;
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveState, 400);
+}
+
+function serializeSlide(s) {
+  return {
+    id: s.id, layout: s.layout, kicker: s.kicker, title: s.title, subtitle: s.subtitle,
+    statValue: s.statValue, statLabel: s.statLabel, quote: s.quote, attribution: s.attribution,
+    listItems: s.listItems, showHint: s.showHint,
+    photoSrc: s.photoImg ? s.photoImg.src : null,
+  };
+}
+
+let lastQuotaWarn = 0;
+function warnQuota() {
+  const now = Date.now();
+  if (now - lastQuotaWarn > 5000) { toast('Draft saved without photos — too large for local storage'); lastQuotaWarn = now; }
+}
+
+function saveState() {
+  const state = {
+    aspect, themeAccent: theme.accent, handle, activeSlideId,
+    slides: slides.map(serializeSlide),
+    split: {
+      count: document.getElementById('splitCountInput').value,
+      aspect: document.getElementById('splitAspectSelect').value,
+      overlay: document.getElementById('splitOverlayInput').value,
+      imageSrc: splitImage ? splitImage.src : null,
+    },
+    threads: {
+      source: document.getElementById('threadSource').value,
+      posts: threadPosts,
+      numbered: document.getElementById('numberToggle').checked,
+    },
+  };
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    try {
+      state.slides.forEach(s => s.photoSrc = null);
+      state.split.imageSrc = null;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      warnQuota();
+    } catch (e2) { /* storage unavailable — draft won't persist */ }
+  }
+}
+
+function loadState() {
+  let raw;
+  try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { return false; }
+  if (!raw) return false;
+  let state;
+  try { state = JSON.parse(raw); } catch (e) { return false; }
+  if (!state || !Array.isArray(state.slides) || !state.slides.length) return false;
+
+  aspect = state.aspect || '4:5';
+  document.getElementById('aspectSelect').value = aspect;
+  theme = THEMES.find(t => t.accent === state.themeAccent) || THEMES[0];
+  document.querySelectorAll('#themeSwatches .swatch').forEach((sw,i) => sw.classList.toggle('active', THEMES[i]===theme));
+  handle = state.handle || '';
+  document.getElementById('handleInput').value = handle;
+
+  slides = state.slides.map(obj => {
+    const s = newSlide(obj.layout, obj);
+    if (obj.photoSrc) {
+      const img = new Image();
+      img.onload = () => renderCanvas();
+      img.src = obj.photoSrc;
+      s.photoImg = img;
+    }
+    return s;
+  });
+  slides.forEach(s => { const n = parseInt(String(s.id).replace('s','')); if (!isNaN(n) && n >= slideSeq) slideSeq = n+1; });
+  activeSlideId = (state.activeSlideId && slides.some(s=>s.id===state.activeSlideId)) ? state.activeSlideId : slides[0].id;
+
+  if (state.split) {
+    if (state.split.count) document.getElementById('splitCountInput').value = state.split.count;
+    if (state.split.aspect) document.getElementById('splitAspectSelect').value = state.split.aspect;
+    if (state.split.overlay) document.getElementById('splitOverlayInput').value = state.split.overlay;
+    if (state.split.imageSrc) {
+      const img = new Image();
+      img.onload = () => {
+        splitImage = img;
+        dz.textContent = 'Image restored from draft';
+        dz.classList.add('has-image');
+        renderSplit();
+      };
+      img.src = state.split.imageSrc;
+    }
+  }
+
+  if (state.threads) {
+    document.getElementById('threadSource').value = state.threads.source || '';
+    threadPosts = (state.threads.posts && state.threads.posts.length) ? state.threads.posts : [''];
+    document.getElementById('numberToggle').checked = !!state.threads.numbered;
+  }
+
+  return true;
+}
+
+document.getElementById('resetStudioBtn').addEventListener('click', () => {
+  if (!confirm('Clear your saved draft and reset the studio? This cannot be undone.')) return;
+  try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
+  location.reload();
+});
+
+// ==================== INIT ====================
+function boot() {
+  const restored = loadState();
+  if (!restored) initDefaultSlides();
+  renderAll();
+  renderSplit();
+  renderThreadPosts();
+  if (restored) toast('Draft restored');
+}
+if (document.fonts && document.fonts.ready) {
+  Promise.all([
+    document.fonts.load("900 100px 'Barlow Condensed'"),
+    document.fonts.load("700 100px 'Barlow Condensed'"),
+    document.fonts.load("400 100px 'Barlow Condensed'"),
+    document.fonts.load("400 100px 'Barlow'"),
+    document.fonts.load("italic 400 100px 'Barlow'"),
+  ]).catch(()=>{}).then(boot);
+} else {
+  boot();
+}
+</script>
+</body>
+</html>
