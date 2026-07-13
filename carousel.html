@@ -72,6 +72,13 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--a
 .swatch { width: 30px; height: 30px; border: 2px solid var(--border); cursor: pointer; }
 .swatch.active { border-color: #fff; }
 
+.ai-card { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.ai-card .ai-key-wrap { flex: 1; min-width: 220px; }
+.ai-hint { font-size: 0.68rem; color: var(--muted); margin-top: 4px; }
+.btn.ai { border-color: var(--accent); color: var(--accent); }
+.btn.ai:hover { background: var(--accent); color: #fff; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+
 /* ---- CAROUSEL LAYOUT ---- */
 .studio-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
 @media (min-width: 880px) {
@@ -140,6 +147,14 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--a
   <button class="mode-tab" data-mode="threads">Threads</button>
 </div>
 
+<div class="card ai-card" style="margin:12px 16px 0;">
+  <div class="ai-key-wrap">
+    <label class="field-label" style="margin:0 0 4px;">Claude API Key <span style="color:var(--muted); font-weight:400; text-transform:none; letter-spacing:0;">(stored only in this browser, sent directly to Anthropic)</span></label>
+    <input type="password" id="aiKeyInput" placeholder="sk-ant-...">
+  </div>
+  <button class="btn small" id="aiKeyClearBtn">Clear Key</button>
+</div>
+
 <!-- ============ CAROUSEL VIEW ============ -->
 <div class="view active" id="view-carousel">
 
@@ -148,7 +163,10 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--a
       <button class="btn" id="subModeMulti">Multi-Slide</button>
       <button class="btn" id="subModeSplit">Split Image (Seamless)</button>
     </div>
-    <button class="btn" id="importStatsCarouselBtn">Import Training Stats</button>
+    <div class="row">
+      <button class="btn" id="importStatsCarouselBtn">Import Training Stats</button>
+      <button class="btn ai" id="aiCaptionsBtn">✨ AI Captions</button>
+    </div>
   </div>
 
   <div class="card row between">
@@ -178,6 +196,8 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--a
         <div class="section-title">Slides</div>
         <div class="slide-list" id="slideList"></div>
         <button class="btn" id="addSlideBtn" style="width:100%; margin-top:8px;">+ Add Slide</button>
+        <button class="btn" id="addPhotosBtn" style="width:100%; margin-top:6px;">+ Add Photos (Bulk)</button>
+        <input type="file" id="bulkPhotoInput" accept="image/*" multiple style="display:none;">
       </div>
       <div class="canvas-pane">
         <canvas id="mainCanvas" width="1080" height="1350"></canvas>
@@ -230,6 +250,7 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--a
     <div class="row" style="margin-top:8px;">
       <button class="btn primary" id="splitThreadBtn">Split into Threads Posts (500 char limit)</button>
       <button class="btn" id="importStatsThreadBtn">Import Training Stats</button>
+      <button class="btn ai" id="aiDraftThreadBtn">✨ AI Draft</button>
     </div>
   </div>
 
@@ -731,20 +752,102 @@ function downloadBlob(blob, name) {
   a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 3000);
 }
 
+function defaultCopy(s) {
+  return {
+    cover: { kicker:'Training Recap', title: s.settings.eventName ? 'Road to '+s.settings.eventName : 'This Week On The Mats', subtitle: s.sessionCountWeek+' sessions logged' },
+    weekStat: { kicker:'Last 7 Days', statLabel:'Mat Time', subtitle: s.sessionCountWeek+' sessions' },
+    breakdownTitle: 'Breakdown',
+    beltStat: { kicker:'Current Rank', statLabel: (s.belt&&s.belt.stripes?s.belt.stripes+' Stripes · ':'')+s.beltDur+' at this belt' },
+    countdownKicker: 'Countdown',
+    closing: { title:'See you on the mats', subtitle: handle||'@yourhandle' },
+  };
+}
+
+function buildSlidesFromStats(s, aiCopy) {
+  const d = defaultCopy(s);
+  const cover = Object.assign({}, d.cover, aiCopy && aiCopy.cover);
+  const weekStat = Object.assign({}, d.weekStat, aiCopy && aiCopy.weekStat);
+  const beltStat = Object.assign({}, d.beltStat, aiCopy && aiCopy.beltStat);
+  const closing = Object.assign({}, d.closing, aiCopy && aiCopy.closing);
+  const breakdownTitle = (aiCopy && aiCopy.breakdownTitle) || d.breakdownTitle;
+  const countdownKicker = (aiCopy && aiCopy.countdownKicker) || d.countdownKicker;
+
+  const arr = [];
+  arr.push(newSlide('cover', { kicker: cover.kicker, title: cover.title, subtitle: cover.subtitle, showHint:true }));
+  arr.push(newSlide('stat', { kicker: weekStat.kicker, statValue: s.totalHoursWeek.toFixed(1)+'h', statLabel: weekStat.statLabel, subtitle: weekStat.subtitle }));
+  const items = Object.entries(s.byCat).map(([k,v]) => ({label:k, value: v.toFixed(1)+'h'}));
+  if (items.length) arr.push(newSlide('list', { title: breakdownTitle, listItems: items }));
+  if (s.belt) arr.push(newSlide('stat', { kicker: beltStat.kicker, statValue: (s.belt.belt||'').toUpperCase(), statLabel: beltStat.statLabel }));
+  if (s.lastMilestone) arr.push(newSlide('quote', { quote: s.lastMilestone.title || 'New milestone', attribution: s.lastMilestone.date }));
+  if (s.daysToEvent!=null && s.daysToEvent>=0) arr.push(newSlide('stat', { kicker: countdownKicker, statValue: s.daysToEvent+'d', statLabel: s.settings.eventName||'Next Event' }));
+  arr.push(newSlide('cover', { kicker:'', title: closing.title, subtitle: closing.subtitle, showHint:false }));
+  return arr;
+}
+
 document.getElementById('importStatsCarouselBtn').addEventListener('click', () => {
   const s = getTrainingSummary();
   if (!s.totalSessionsAll) { toast('No training data found on this device'); return; }
   if (slides.length && !confirm('This replaces your current slides with an auto-generated recap. Continue?')) return;
-  const arr = [];
-  arr.push(newSlide('cover', { kicker:'Training Recap', title: s.settings.eventName ? 'Road to '+s.settings.eventName : 'This Week On The Mats', subtitle: s.sessionCountWeek+' sessions logged', showHint:true }));
-  arr.push(newSlide('stat', { kicker:'Last 7 Days', statValue: s.totalHoursWeek.toFixed(1)+'h', statLabel:'Mat Time', subtitle: s.sessionCountWeek+' sessions' }));
-  const items = Object.entries(s.byCat).map(([k,v]) => ({label:k, value: v.toFixed(1)+'h'}));
-  if (items.length) arr.push(newSlide('list', { title:'Breakdown', listItems: items }));
-  if (s.belt) arr.push(newSlide('stat', { kicker:'Current Rank', statValue: (s.belt.belt||'').toUpperCase(), statLabel: (s.belt.stripes?s.belt.stripes+' Stripes · ':'')+s.beltDur+' at this belt' }));
-  if (s.lastMilestone) arr.push(newSlide('quote', { quote: s.lastMilestone.title || 'New milestone', attribution: s.lastMilestone.date }));
-  if (s.daysToEvent!=null && s.daysToEvent>=0) arr.push(newSlide('stat', { kicker:'Countdown', statValue: s.daysToEvent+'d', statLabel: s.settings.eventName||'Next Event' }));
-  arr.push(newSlide('cover', { kicker:'', title:'See you on the mats', subtitle: handle||'@yourhandle', showHint:false }));
-  slides = arr; activeSlideId = slides[0].id; renderAll();
+  slides = buildSlidesFromStats(s, null);
+  activeSlideId = slides[0].id; renderAll();
+});
+
+document.getElementById('aiCaptionsBtn').addEventListener('click', async () => {
+  if (!aiKeyInput.value.trim()) { toast('Enter your Claude API key above first'); aiKeyInput.focus(); return; }
+  const s = getTrainingSummary();
+  if (!s.totalSessionsAll) { toast('No training data found on this device'); return; }
+  if (slides.length && !confirm('This replaces your current slides with AI-written captions. Continue?')) return;
+
+  const btn = document.getElementById('aiCaptionsBtn');
+  const original = btn.textContent;
+  btn.textContent = 'Generating…'; btn.disabled = true;
+
+  try {
+    const copy = await generateAICaptions(s);
+    slides = buildSlidesFromStats(s, copy);
+    activeSlideId = slides[0].id; renderAll();
+    toast('AI captions generated');
+  } catch (err) {
+    toast('AI request failed: '+err.message);
+  } finally {
+    btn.textContent = original; btn.disabled = false;
+  }
+});
+
+// ==================== BULK PHOTO IMPORT ====================
+function loadImageFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = ev.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+document.getElementById('addPhotosBtn').addEventListener('click', () => document.getElementById('bulkPhotoInput').click());
+document.getElementById('bulkPhotoInput').addEventListener('change', async e => {
+  const files = Array.from(e.target.files || []);
+  e.target.value = '';
+  if (!files.length) return;
+  const room = Math.max(0, 10 - slides.length);
+  if (!room) { toast('Already at the 10-slide carousel limit'); return; }
+  let chosen = files;
+  if (files.length > room) { toast('Carousel limit is 10 — added '+room+' of '+files.length); chosen = files.slice(0, room); }
+  try {
+    const imgs = await Promise.all(chosen.map(loadImageFile));
+    const newSlides = imgs.map(img => newSlide('photo', { photoImg: img, title:'', subtitle:'' }));
+    slides.push(...newSlides);
+    activeSlideId = newSlides[0].id;
+    renderAll();
+    toast('Added '+newSlides.length+' photo slide'+(newSlides.length>1?'s':''));
+  } catch (err) {
+    toast('Could not load one or more images');
+  }
 });
 
 // ==================== SPLIT IMAGE (SEAMLESS) MODE ====================
@@ -924,6 +1027,100 @@ document.getElementById('importStatsThreadBtn').addEventListener('click', () => 
   threadPosts = [text];
   renderThreadPosts();
 });
+
+document.getElementById('aiDraftThreadBtn').addEventListener('click', async () => {
+  if (!aiKeyInput.value.trim()) { toast('Enter your Claude API key above first'); aiKeyInput.focus(); return; }
+  const s = getTrainingSummary();
+  if (!s.totalSessionsAll) { toast('No training data found on this device'); return; }
+
+  const btn = document.getElementById('aiDraftThreadBtn');
+  const original = btn.textContent;
+  btn.textContent = 'Generating…'; btn.disabled = true;
+
+  try {
+    const text = await generateAIThreadDraft(s);
+    document.getElementById('threadSource').value = text;
+    threadPosts = [text];
+    renderThreadPosts();
+    toast('AI draft generated');
+  } catch (err) {
+    toast('AI request failed: '+err.message);
+  } finally {
+    btn.textContent = original; btn.disabled = false;
+  }
+});
+
+// ==================== AI ASSIST (Claude API) ====================
+const AI_KEY_STORAGE = 'training_log_cs_ai_key';
+const aiKeyInput = document.getElementById('aiKeyInput');
+aiKeyInput.value = (() => { try { return localStorage.getItem(AI_KEY_STORAGE) || ''; } catch(e) { return ''; } })();
+aiKeyInput.addEventListener('input', () => {
+  try { localStorage.setItem(AI_KEY_STORAGE, aiKeyInput.value.trim()); } catch(e) {}
+});
+document.getElementById('aiKeyClearBtn').addEventListener('click', () => {
+  aiKeyInput.value = '';
+  try { localStorage.removeItem(AI_KEY_STORAGE); } catch(e) {}
+  toast('API key cleared');
+});
+
+async function callClaude(system, userText, maxTokens) {
+  const key = aiKeyInput.value.trim();
+  if (!key) throw new Error('Enter your Claude API key above first');
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-api-key': key,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true',
+    },
+    body: JSON.stringify({
+      model: 'claude-opus-4-8',
+      max_tokens: maxTokens || 600,
+      system: system,
+      messages: [{ role: 'user', content: userText }],
+    }),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error((data && data.error && data.error.message) || ('Request failed ('+res.status+')'));
+  const text = data && data.content && data.content[0] && data.content[0].text;
+  if (!text) throw new Error('Empty response from Claude');
+  return text;
+}
+
+function extractJSON(text) {
+  const cleaned = text.replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+  return JSON.parse(cleaned);
+}
+
+function summaryToStatsLine(s) {
+  const catLine = Object.entries(s.byCat).map(([k,v]) => v.toFixed(1)+'h '+k).join(', ') || 'no breakdown';
+  return 'sessionsThisWeek='+s.sessionCountWeek+', hoursThisWeek='+s.totalHoursWeek.toFixed(1)
+    +', breakdown="'+catLine+'"'
+    +', belt='+(s.belt?s.belt.belt:'n/a')+', stripes='+(s.belt?(s.belt.stripes||0):0)+', timeAtBelt='+(s.beltDur||'n/a')
+    +', lastMilestone='+(s.lastMilestone?JSON.stringify(s.lastMilestone.title):'n/a')
+    +', eventName='+(s.settings.eventName||'n/a')+', daysToEvent='+(s.daysToEvent!=null?s.daysToEvent:'n/a');
+}
+
+async function generateAICaptions(s) {
+  const system = 'You write short, punchy Instagram carousel copy for a BJJ (Brazilian Jiu-Jitsu) training log app. '
+    + 'Return ONLY valid JSON, no markdown fences, no commentary, matching exactly this schema: '
+    + '{"cover":{"kicker":"","title":"","subtitle":""},"weekStat":{"kicker":"","statLabel":"","subtitle":""},"breakdownTitle":"","beltStat":{"kicker":"","statLabel":""},"countdownKicker":"","closing":{"title":"","subtitle":""}}. '
+    + 'Keep every field short (under 40 characters) and in an energetic, authentic training-log voice. '
+    + 'Never include numbers or stats in your text — those are inserted separately from real data. Do not invent achievements not implied by the stats.';
+  const user = 'Training stats for this recap: ' + summaryToStatsLine(s) + '. Write the caption JSON now.';
+  const raw = await callClaude(system, user, 500);
+  return extractJSON(raw);
+}
+
+async function generateAIThreadDraft(s) {
+  const system = 'You write short, authentic Threads (Instagram) posts for a BJJ training log. '
+    + 'Return ONLY the post text — no quotes, no preamble, no hashtag spam (at most 1-2 relevant hashtags if it feels natural). '
+    + 'Use every number given exactly as provided — never invent or round differently. Aim for 2-4 short sentences, energetic but not cheesy.';
+  const user = 'Write a Threads post using these stats: ' + summaryToStatsLine(s);
+  const text = await callClaude(system, user, 400);
+  return text.trim();
+}
 
 // ==================== PERSISTENCE (DRAFT AUTOSAVE) ====================
 const STORAGE_KEY = 'training_log_content_studio_v1';
